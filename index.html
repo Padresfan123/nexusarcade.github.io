@@ -297,6 +297,7 @@
                     <button onclick="switchCategory('all')" id="tab-all" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white whitespace-nowrap">All Games (17)</button>
                     <button onclick="switchCategory('arcade')" id="tab-arcade" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold text-gray-400 hover:text-white hover:bg-[#16162e] transition-all whitespace-nowrap">Arcade & Action</button>
                     <button onclick="switchCategory('puzzle')" id="tab-puzzle" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold text-gray-400 hover:text-white hover:bg-[#16162e] transition-all whitespace-nowrap">Puzzle & Brain</button>
+                    <button onclick="switchCategory('board')" id="tab-board" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold text-gray-400 hover:text-white hover:bg-[#16162e] transition-all whitespace-nowrap">Board Games</button>
                     <button onclick="switchCategory('cards')" id="tab-cards" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold text-gray-400 hover:text-white hover:bg-[#16162e] transition-all whitespace-nowrap">Cards & Strategy</button>
                 </div>
                 <div class="text-xs text-gray-400 font-medium whitespace-nowrap">
@@ -868,9 +869,9 @@
             { id: 'numguess', title: 'Number Guesser', category: 'puzzle', type: 'dom', icon: 'fa-hashtag', color: 'from-teal-500 to-cyan-600', subtitle: 'Enter 4-digit code', desc: 'Deduce the hidden 4-digit PIN using green and yellow position clues.', featured: false },
             { id: 'minesweeper', title: 'Cyber Minesweeper', category: 'puzzle', type: 'dom', icon: 'fa-bomb', color: 'from-rose-500 to-red-600', subtitle: 'Left Click Reveal • Right Click Flag', desc: 'Clear the cyber grid without detonating hidden plasma mines.', featured: false },
             { id: 'tetris', title: 'Neon Blocks', category: 'puzzle', type: 'canvas', icon: 'fa-cubes', color: 'from-violet-500 to-fuchsia-600', subtitle: 'Arrows: Move/Rotate • Space: Drop', desc: 'Rotate and clear horizontal lines of falling tetrominoes before the stack tops out.', featured: false },
-            { id: 'chess', title: 'Grandmaster Chess', category: 'cards', type: 'dom', icon: 'fa-chess-knight', color: 'from-slate-500 to-indigo-600', subtitle: 'Click Piece & Target Square', desc: 'Select your Bot difficulty, track moves in algebraic notation, and checkmate the Bot King.', featured: false },
-            { id: 'checkers', title: 'Neon Checkers', category: 'cards', type: 'dom', icon: 'fa-circle-dot', color: 'from-red-500 to-rose-700', subtitle: 'Click Checker & Diagonal Square', desc: 'Pick your Bot difficulty, jump opponent pieces, crown your Kings, and clear the board.', featured: false },
-            { id: 'backgammon', title: 'Cyber Backgammon', category: 'cards', type: 'dom', icon: 'fa-dice', color: 'from-amber-600 to-yellow-700', subtitle: 'Roll Dice & Move Checkers', desc: 'Choose your Bot difficulty and bear off all 15 checkers before the Bot finishes.', featured: false },
+            { id: 'chess', title: 'Grandmaster Chess', category: 'board', type: 'dom', icon: 'fa-chess-knight', color: 'from-slate-500 to-indigo-600', subtitle: 'Click Piece & Target Square', desc: 'Select your Bot difficulty, track moves in algebraic notation, and checkmate the Bot King.', featured: false },
+            { id: 'checkers', title: 'Neon Checkers', category: 'board', type: 'dom', icon: 'fa-circle-dot', color: 'from-red-500 to-rose-700', subtitle: 'Click Checker & Diagonal Square', desc: 'Pick your Bot difficulty, jump opponent pieces, crown your Kings, and clear the board.', featured: false },
+            { id: 'backgammon', title: 'Cyber Backgammon', category: 'board', type: 'dom', icon: 'fa-dice', color: 'from-amber-600 to-yellow-700', subtitle: 'Roll Dice & Move Checkers', desc: 'Choose your Bot difficulty and bear off all 15 checkers before the Bot finishes.', featured: false },
             { id: 'euchre', title: 'Euchre', category: 'cards', type: 'dom', icon: 'fa-diamond', color: 'from-indigo-600 to-blue-800', subtitle: 'Click Card to Play Trick', desc: 'Classic 4-player partnership trick-taking card game with Bowers and trump calls.', featured: false },
             { id: 'hearts', title: 'Neon Hearts', category: 'cards', type: 'dom', icon: 'fa-heart', color: 'from-rose-500 to-pink-700', subtitle: 'Pass 3 Cards & Avoid Penalty Points', desc: 'Classic 4-player trick-taking game! Dodge Hearts and the Queen of Spades, or Shoot the Moon.', featured: false }
         ];
@@ -1055,6 +1056,7 @@
         // Shared Game Card Markup for Both Homepage & Related Games
         function buildGameCardHTML(g) {
             const best = state.highScores[g.id] || 0;
+            const categoryBadge = g.category === 'board' ? 'Board Game' : g.category;
             return `
                 <div onclick="openGamePage('${g.id}')" class="game-card cursor-pointer relative overflow-hidden group bg-[#121225] border border-indigo-900/40 hover:border-indigo-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg hover:shadow-indigo-950/50 transition-all">
                     <div>
@@ -1064,7 +1066,7 @@
                             </div>
                             <div class="text-right">
                                 <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-950/80 text-indigo-300 border border-indigo-500/30">
-                                    ${g.category}
+                                    ${categoryBadge}
                                 </span>
                                 <div class="text-[11px] text-amber-400 font-bold mt-1 font-mono">
                                     BEST: ${best}
@@ -1100,6 +1102,7 @@
             const catNames = {
                 arcade: 'Arcade & Action',
                 puzzle: 'Puzzle & Brain',
+                board: 'Board Games',
                 cards: 'Cards & Strategy'
             };
             if (label) {
