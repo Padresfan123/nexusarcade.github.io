@@ -321,7 +321,7 @@
                     <h1 class="text-xl font-extrabold tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-indigo-400 to-pink-500 font-display">
                         NEXUS ARCADE
                     </h1>
-                    <p class="text-[10px] text-gray-400 uppercase tracking-widest font-semibold">19 Retro Mini-Games</p>
+                    <p class="text-[10px] text-gray-400 uppercase tracking-widest font-semibold">18 Retro Mini-Games</p>
                 </div>
             </div>
 
@@ -386,14 +386,14 @@
             <!-- Filter Category Tabs -->
             <div class="flex items-center justify-between border-b border-gray-800 pb-4 mb-6 gap-4 overflow-x-auto">
                 <div class="flex items-center gap-2">
-                    <button onclick="switchCategory('all')" id="tab-all" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white whitespace-nowrap">All Games (19)</button>
+                    <button onclick="switchCategory('all')" id="tab-all" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white whitespace-nowrap">All Games (18)</button>
                     <button onclick="switchCategory('arcade')" id="tab-arcade" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold text-gray-400 hover:text-white hover:bg-[#16162e] transition-all whitespace-nowrap">Arcade & Action</button>
                     <button onclick="switchCategory('puzzle')" id="tab-puzzle" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold text-gray-400 hover:text-white hover:bg-[#16162e] transition-all whitespace-nowrap">Puzzle & Brain</button>
                     <button onclick="switchCategory('board')" id="tab-board" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold text-gray-400 hover:text-white hover:bg-[#16162e] transition-all whitespace-nowrap">Board Games</button>
                     <button onclick="switchCategory('cards')" id="tab-cards" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold text-gray-400 hover:text-white hover:bg-[#16162e] transition-all whitespace-nowrap">Cards & Strategy</button>
                 </div>
                 <div class="text-xs text-gray-400 font-medium whitespace-nowrap">
-                    Showing <span id="gameCount" class="text-indigo-400 font-bold">19</span> titles
+                    Showing <span id="gameCount" class="text-indigo-400 font-bold">18</span> titles
                 </div>
             </div>
 
@@ -591,12 +591,12 @@
                     </div>
                     <h2 class="text-2xl sm:text-4xl font-extrabold text-white font-display mb-2">December 8, 2026 Updates</h2>
                     <p class="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed">
-                        Today's update brings fresh enhancements to our 19-game lineup, including 3D Neon Football core customization, 6-Handed Euchre 3v3 table play, and upgraded Neon Tower Defense wave balancing.
+                        Today's update brings fresh enhancements to our 18-game lineup, including 3D Neon Football core customization and upgraded Neon Tower Defense wave balancing.
                     </p>
                 </div>
                 <div class="grid grid-cols-3 gap-2.5 shrink-0 text-center">
                     <div class="bg-black/40 border border-white/10 rounded-2xl px-3.5 py-2.5">
-                        <div class="text-lg sm:text-xl font-black text-cyan-400">19</div>
+                        <div class="text-lg sm:text-xl font-black text-cyan-400">18</div>
                         <div class="text-[10px] uppercase text-gray-400 font-bold">Curated Games</div>
                     </div>
                     <div class="bg-black/40 border border-white/10 rounded-2xl px-3.5 py-2.5">
@@ -868,7 +868,7 @@
             </div>
             <h2 class="text-2xl sm:text-4xl font-extrabold text-white font-display mb-2">Arcade Stats & Badges</h2>
             <p class="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed">
-                Track your total sessions, unlock milestone trophies across all 19 mini-games, and inspect your personal best scores.
+                Track your total sessions, unlock milestone trophies across all 18 mini-games, and inspect your personal best scores.
             </p>
         </div>
 
@@ -1068,18 +1068,6 @@
                 desc: 'Classic 4-player partnership trick-taking with right/left bowers. First team to 10 wins.'
             },
             {
-                id: 'euchre6',
-                title: '6-Handed Euchre',
-                subtitle: 'Bid Trump & Play 3v3 Tricks',
-                category: 'cards',
-                type: 'dom',
-                icon: 'fa-diamond',
-                color: 'from-teal-500 to-indigo-600',
-                desc: '3v3 partnership Euchre on a 32-card deck (7–A) with two-round bidding. First to 12 wins!',
-                isNew: true,
-                releaseDate: 'December 8, 2026'
-            },
-            {
                 id: 'hearts',
                 title: 'Neon Hearts',
                 subtitle: 'Pass 3 Cards • Avoid Hearts & Q♠',
@@ -1118,7 +1106,6 @@
             checkers: 'Click your cyan pieces and move diagonally forward to highlighted squares. Capturing jumps are mandatory; reach the far row to crown a King.',
             backgammon: 'Click Roll Dice, then click a highlighted cyan point to move checkers counterclockwise toward point 24. Once all 15 checkers enter points 19–24, bear them off to win.',
             euchre: 'You and North play against East and West. Follow the led suit if you can. The Jack of trump (Right Bower) and same-color Jack (Left Bower) are the highest trumps. First to 10 wins.',
-            euchre6: '3v3 partnership Euchre with a 32-card deck (7 through Ace). Bid to order up the kitty card or name a trump suit, then play tricks with your two partners. First team to 12 points wins.',
             hearts: 'Select 3 cards to pass before each hand (except Keeper rounds). The holder of 2♣ leads first. Avoid taking Hearts (1 pt) and Q♠ (13 pts), or capture all 26 to Shoot the Moon!',
             toweridle: 'Select Laser, Plasma, or Frost at the bottom HUD, then click any "+" pad to build a turret. Click an existing turret to upgrade it up to Level 5, or launch the next wave early for +15 credits.'
         };
@@ -1126,13 +1113,13 @@
         const BADGES = [
             { id: 'first_play', title: 'Arcade Rookie', desc: 'Launch your very first game in Nexus Arcade.', icon: 'fa-gamepad' },
             { id: 'explorer_5', title: 'Cabinet Hopper', desc: 'Try at least 5 different mini-games.', icon: 'fa-compass' },
-            { id: 'all_rounder', title: 'Nexus Completionist', desc: 'Play all 19 games in the arcade library.', icon: 'fa-crown' },
+            { id: 'all_rounder', title: 'Nexus Completionist', desc: 'Play all 18 games in the arcade library.', icon: 'fa-crown' },
             { id: 'high_scorer', title: 'Neon Contender', desc: 'Score 500 or more points in any game.', icon: 'fa-bolt' },
             { id: 'stack_master', title: 'Skyline Architect', desc: 'Stack 15 or more blocks in Cyber Stacker.', icon: 'fa-layer-group' },
             { id: 'bastion_cmdr', title: 'Bastion Commander', desc: 'Reach Wave 5 or higher in Neon Tower Defense.', icon: 'fa-tower-broadcast' },
             { id: 'gridiron_ace', title: 'Cyber Quarterback', desc: 'Score 200+ points in 3D Neon Football.', icon: 'fa-football' },
             { id: 'grandmaster', title: 'Tactical Mind', desc: 'Win a match in Chess, Checkers, or Backgammon.', icon: 'fa-chess-king' },
-            { id: 'card_shark', title: 'Table Ace', desc: 'Win a match in Euchre, 6-Handed Euchre, or Hearts.', icon: 'fa-spade' }
+            { id: 'card_shark', title: 'Table Ace', desc: 'Win a match in Euchre or Hearts.', icon: 'fa-spade' }
         ];
 
         const STATIC_ANNOUNCEMENTS = [
@@ -1140,7 +1127,7 @@
                 badge: 'Platform Update',
                 date: 'December 8, 2026',
                 icon: 'fa-sparkles',
-                html: 'Welcome to <strong>Nexus Arcade v2.7</strong>! All 19 retro mini-games now feature full-page stages, quick pause shortcuts (<kbd class="px-1.5 py-0.5 bg-black/40 rounded border border-gray-700 text-xs">P</kbd>), and theater fullscreen mode.'
+                html: 'Welcome to <strong>Nexus Arcade v2.7</strong>! All 18 retro mini-games now feature full-page stages, quick pause shortcuts (<kbd class="px-1.5 py-0.5 bg-black/40 rounded border border-gray-700 text-xs">P</kbd>), and theater fullscreen mode.'
             },
             {
                 badge: 'Tournament Notice',
@@ -1157,7 +1144,7 @@
         ]);
 
         const EXAMINE_ENABLED_GAMES = new Set([
-            'chess', 'checkers', 'backgammon', 'minesweeper', '2048', 'euchre', 'euchre6', 'hearts'
+            'chess', 'checkers', 'backgammon', 'minesweeper', '2048', 'euchre', 'hearts'
         ]);
 
         // ==========================================
@@ -1293,7 +1280,7 @@
             if ((state.highScores.chess || 0) > 0 || (state.highScores.checkers || 0) > 0 || (state.highScores.backgammon || 0) > 0) {
                 unlock('grandmaster');
             }
-            if ((state.highScores.euchre || 0) > 0 || (state.highScores.euchre6 || 0) > 0 || (state.highScores.hearts || 0) > 0) {
+            if ((state.highScores.euchre || 0) > 0 || (state.highScores.hearts || 0) > 0) {
                 unlock('card_shark');
             }
         }
@@ -1847,7 +1834,6 @@
                 checkers: () => createCheckersGame(domContainer),
                 backgammon: () => createBackgammonGame(domContainer),
                 euchre: () => createEuchreGame(domContainer),
-                euchre6: () => create6HandedEuchreGame(domContainer),
                 hearts: () => createHeartsGame(domContainer),
                 toweridle: () => createTowerIdleGame(canvas)
             };
@@ -4843,139 +4829,7 @@
             };
         }
 
-        // --- 19. 6-HANDED EUCHRE (3v3 PARTNERSHIP) ---
-        function create6HandedEuchreGame(container) {
-            const SUITS = ['♠', '♥', '♣', '♦'];
-            const RANKS = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-            const SAME_COLOR = { '♠': '♣', '♣': '♠', '♥': '♦', '♦': '♥' };
-            const NAMES = ['You', 'Bot 1 (Them)', 'Bot 2 (Us)', 'Bot 3 (Them)', 'Bot 4 (Us)', 'Bot 5 (Them)'];
-
-            let scores = [0, 0];
-            let hands = [[], [], [], [], [], []];
-            let trump = '♠';
-            let turn = 0;
-            let trick = [];
-            let tricksWon = [0, 0];
-            let statusMsg = '';
-            let over = false;
-
-            const effSuit = c => (c.rank === 'J' && c.suit === SAME_COLOR[trump] ? trump : c.suit);
-            function power(c, led) {
-                if (c.rank === 'J' && c.suit === trump) return 100;
-                if (c.rank === 'J' && c.suit === SAME_COLOR[trump]) return 99;
-                const b = RANKS.indexOf(c.rank) + 1;
-                if (effSuit(c) === trump) return 50 + b;
-                if (effSuit(c) === led) return 20 + b;
-                return b;
-            }
-
-            function deal() {
-                const deck = [];
-                for (const s of SUITS) for (const r of RANKS) deck.push({ suit: s, rank: r });
-                for (let i = deck.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [deck[i], deck[j]] = [deck[j], deck[i]];
-                }
-                hands = Array.from({ length: 6 }, (_, i) => deck.slice(i * 5, (i + 1) * 5));
-                trump = deck[30].suit;
-                tricksWon = [0, 0];
-                trick = [];
-                turn = 0;
-                statusMsg = `3v3 Euchre • Trump is ${trump} — Your lead!`;
-                render();
-            }
-
-            function allowed(p) {
-                if (!trick.length) return hands[p];
-                const led = effSuit(trick[0].card);
-                const m = hands[p].filter(c => effSuit(c) === led);
-                return m.length ? m : hands[p];
-            }
-
-            function play(p, idx) {
-                if (over || turn !== p || state.paused) return;
-                const card = hands[p][idx];
-                if (!allowed(p).includes(card)) return;
-                hands[p].splice(idx, 1);
-                trick.push({ player: p, card });
-                playSFX('click');
-
-                if (trick.length < 6) {
-                    turn = (turn + 1) % 6;
-                    statusMsg = turn === 0 ? 'Your turn to play' : `${NAMES[turn]} playing...`;
-                    render();
-                    if (turn !== 0) setTimeout(() => {
-                        const opts = allowed(turn);
-                        const pick = opts[Math.floor(Math.random() * opts.length)];
-                        play(turn, hands[turn].indexOf(pick));
-                    }, 260);
-                } else {
-                    const led = effSuit(trick[0].card);
-                    let best = trick[0];
-                    for (const t of trick) if (power(t.card, led) > power(best.card, led)) best = t;
-                    tricksWon[best.player % 2]++;
-                    statusMsg = `${NAMES[best.player]} won the trick!`;
-                    render();
-
-                    setTimeout(() => {
-                        trick = [];
-                        if (hands[0].length === 0) {
-                            const w = tricksWon[0] >= tricksWon[1] ? 0 : 1;
-                            scores[w] += tricksWon[w] === 5 ? 2 : 1;
-                            recordScore('euchre6', scores[0] * 100);
-                            if (scores[0] >= 12 || scores[1] >= 12) {
-                                over = true;
-                                const won = scores[0] >= 12;
-                                playSFX(won ? 'win' : 'hit');
-                                triggerGameOver(won ? '3v3 EUCHRE VICTORY!' : 'OPPONENTS WIN!', `Match Score: ${scores[0]} - ${scores[1]}`, won);
-                                return;
-                            }
-                            deal();
-                            return;
-                        }
-                        turn = best.player;
-                        statusMsg = turn === 0 ? 'Your lead!' : `${NAMES[turn]} leads...`;
-                        render();
-                        if (turn !== 0) setTimeout(() => {
-                            const opts = allowed(turn);
-                            play(turn, hands[turn].indexOf(opts[0]));
-                        }, 260);
-                    }, 550);
-                }
-            }
-
-            function render() {
-                const ok = turn === 0 ? allowed(0) : [];
-                container.innerHTML = `
-                    <div class="flex flex-col items-center gap-4 w-full max-w-2xl">
-                        <div class="flex items-center justify-between w-full bg-[#0a0a16] px-4 py-2 rounded-xl border border-gray-800 text-xs">
-                            <span class="text-cyan-300 font-bold">Our Team (3): ${scores[0]}/12</span>
-                            <span class="text-amber-300 font-extrabold">TRUMP: ${trump}</span>
-                            <span class="text-rose-300 font-bold">Their Team (3): ${scores[1]}/12</span>
-                        </div>
-                        <div class="text-xs text-gray-300 font-semibold">${statusMsg} (Tricks: ${tricksWon[0]} - ${tricksWon[1]})</div>
-                        <div class="flex flex-wrap justify-center gap-2 bg-[#0d1914] border border-emerald-500/30 rounded-2xl p-4 w-full min-h-[110px]">
-                            ${trick.map(t => `<div class="px-3 py-2 rounded-xl bg-[#14142b] border border-indigo-400/40 text-xs font-bold text-white">${NAMES[t.player]}: ${t.card.rank}${t.card.suit}</div>`).join('')}
-                        </div>
-                        <div class="flex flex-wrap justify-center gap-2">
-                            ${hands[0].map((c, i) => `
-                                <button data-i="${i}" class="w-14 h-20 rounded-xl border font-bold text-lg ${turn === 0 && ok.includes(c) ? 'bg-[#171734] border-cyan-400 text-white hover:-translate-y-1' : 'bg-[#101022] border-gray-800 text-gray-500'}">
-                                    ${c.rank}${c.suit}
-                                </button>
-                            `).join('')}
-                        </div>
-                    </div>
-                `;
-                container.querySelectorAll('button[data-i]').forEach(btn => {
-                    btn.onclick = () => play(0, Number(btn.getAttribute('data-i')));
-                });
-            }
-
-            deal();
-            return { cleanup() {} };
-        }
-
-        // --- 20. NEON TOWER DEFENSE ---
+        // --- 19. NEON TOWER DEFENSE ---
         function createTowerIdleGame(canvas) {
             const ctx = canvas.getContext('2d');
             canvas.width = 560;
