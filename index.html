@@ -344,6 +344,10 @@
                 <button onclick="toggleAudioMute()" id="audioToggleBtn" class="w-10 h-10 rounded-xl bg-[#16162e] border border-gray-800 hover:border-indigo-500 text-gray-300 hover:text-white flex items-center justify-center transition-all" title="Toggle Sound Effects">
                     <i class="fa-solid fa-volume-high" id="audioIcon"></i>
                 </button>
+                <button onclick="openAuthPage()" id="navAuthBtn" class="flex items-center gap-2 bg-[#16162e] border border-emerald-500/40 hover:border-emerald-400 text-emerald-300 hover:text-white text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl transition-all" title="Sign in or create an account">
+                    <i class="fa-solid fa-user"></i>
+                    <span class="hidden sm:inline" id="navAuthLabel">Sign In</span>
+                </button>
                 <button onclick="openStatsPage()" id="navStatsBtn" class="flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl shadow-md shadow-indigo-900/30 transition-all" title="Stats & Badges">
                     <i class="fa-solid fa-trophy text-yellow-400"></i>
                     <span class="hidden sm:inline">Stats & Badges</span>
@@ -731,7 +735,7 @@
                         <i id="createMethodIcon" class="fa-solid fa-envelope"></i>
                     </div>
                     <h2 id="createMethodHeading" class="text-2xl font-extrabold text-white font-display">Verify Your Email</h2>
-                    <p id="createMethodSub" class="text-xs sm:text-sm text-gray-400 mt-1">Enter your email address, and we will send a 6-digit verification code to that email.</p>
+                    <p id="createMethodSub" class="text-xs sm:text-sm text-gray-400 mt-1">For this front-end demo, a code will be generated in your browser. No email will be sent.</p>
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Email Address</label>
@@ -756,7 +760,7 @@
                     </p>
                     <div class="mt-3 bg-[#0a0a16] border border-amber-500/30 rounded-xl px-4 py-2.5 text-xs text-amber-200">
                         <i class="fa-solid fa-envelope-open-text mr-1.5 text-cyan-400"></i>
-                        Email Inbox (<span id="gmailInboxRecipient" class="text-cyan-300 font-semibold"></span>) — 6-digit code: <span id="dispatchedCodePreview" class="font-mono font-black text-base text-amber-400 tracking-widest ml-1"></span>
+                        Demo code (not emailed) — 6-digit code: <span id="dispatchedCodePreview" class="font-mono font-black text-base text-amber-400 tracking-widest ml-1"></span>
                     </div>
                 </div>
                 <div>
@@ -782,11 +786,11 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Username</label>
-                    <input type="text" id="newUsernameInput" required minlength="3" placeholder="Choose a username" class="w-full bg-[#0a0a16] border border-gray-800 focus:border-emerald-400 rounded-xl px-4 py-3 text-sm text-white outline-none">
+                    <input type="text" id="newUsernameInput" required minlength="3" maxlength="24" placeholder="Choose a username" class="w-full bg-[#0a0a16] border border-gray-800 focus:border-emerald-400 rounded-xl px-4 py-3 text-sm text-white outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Password</label>
-                    <input type="password" id="newPasswordInput" required minlength="4" placeholder="Create a password" class="w-full bg-[#0a0a16] border border-gray-800 focus:border-emerald-400 rounded-xl px-4 py-3 text-sm text-white outline-none">
+                    <input type="password" id="newPasswordInput" required minlength="8" placeholder="At least 8 characters" class="w-full bg-[#0a0a16] border border-gray-800 focus:border-emerald-400 rounded-xl px-4 py-3 text-sm text-white outline-none">
                 </div>
                 <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-sm shadow-lg transition-all">
                     Save Account & Sign In
@@ -1633,6 +1637,7 @@
             const page = document.getElementById('authPageView');
             if (page) page.classList.remove('hidden');
             setAuthStep(state.currentUser ? 'signed_in' : 'signin');
+            updateAuthNavigation();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -1641,6 +1646,7 @@
         }
 
         function setAuthStep(step) {
+            clearAuthFeedback();
             const steps = ['authStepSignIn', 'authStepChooseMethod', 'authStepEnterEmail', 'authStepVerifyCode', 'authStepCreateCredentials', 'authStepSignedIn'];
             steps.forEach(id => {
                 const el = document.getElementById(id);
@@ -1658,23 +1664,116 @@
             if (target) target.classList.remove('hidden');
         }
 
-        function handleSignInSubmit(e) {
-            e.preventDefault();
-            const u = document.getElementById('signInUsername')?.value.trim() || 'Player';
-            state.currentUser = { username: u, email: `${u.toLowerCase()}@nexusarcade.io`, provider: 'Nexus ID' };
-            document.getElementById('signedInUsernameTitle').textContent = u;
-            document.getElementById('signedInEmailSubtitle').textContent = state.currentUser.email;
+        function showAuthFeedback(message, type = 'error') {
+            const box = document.getElementById('authFeedback');
+            if (!box) return;
+            box.textContent = message;
+            box.className = 'mb-5 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold border ' +
+                (type === 'success'
+                    ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
+                    : 'bg-rose-500/10 border-rose-500/40 text-rose-300');
+        }
+
+        function clearAuthFeedback() {
+            const box = document.getElementById('authFeedback');
+            if (box) {
+                box.textContent = '';
+                box.className = 'hidden mb-5 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold border';
+            }
+        }
+
+        function readDemoAccounts() {
+            try {
+                const accounts = JSON.parse(localStorage.getItem('nexusArcadeDemoAccounts') || '[]');
+                return Array.isArray(accounts) ? accounts : [];
+            } catch {
+                return [];
+            }
+        }
+
+        async function hashDemoPassword(password, salt) {
+            if (!window.crypto?.subtle) {
+                throw new Error('Secure browser hashing is unavailable. Open this page on localhost or HTTPS.');
+            }
+            const bytes = new TextEncoder().encode(salt + password);
+            const digest = await crypto.subtle.digest('SHA-256', bytes);
+            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function updateAuthNavigation() {
+            const label = document.getElementById('navAuthLabel');
+            if (label) label.textContent = state.currentUser ? state.currentUser.username : 'Sign In';
+        }
+
+        function finishDemoSignIn(account) {
+            state.currentUser = {
+                username: account.username,
+                email: account.email,
+                provider: 'Email (local demo)'
+            };
+            document.getElementById('signedInUsernameTitle').textContent = account.username;
+            document.getElementById('signedInEmailSubtitle').textContent = account.email;
+            document.getElementById('signedInProviderBadge').textContent = 'Email demo';
+            document.getElementById('signedInSavedCount').textContent =
+                Object.keys(state.highScores).length + ' Games';
+            updateAuthNavigation();
+            clearAuthFeedback();
             setAuthStep('signed_in');
         }
 
+        async function handleSignInSubmit(e) {
+            e.preventDefault();
+            clearAuthFeedback();
+            const login = document.getElementById('signInUsername')?.value.trim() || '';
+            const password = document.getElementById('signInPassword')?.value || '';
+            if (!login || !password) {
+                showAuthFeedback('Enter your username/email and password.');
+                return;
+            }
+
+            try {
+                const account = readDemoAccounts().find(a =>
+                    a.username.toLowerCase() === login.toLowerCase() ||
+                    a.email.toLowerCase() === login.toLowerCase()
+                );
+                if (!account) {
+                    showAuthFeedback('No demo account was found. Create an account first.');
+                    return;
+                }
+                const hash = await hashDemoPassword(password, account.salt);
+                if (hash !== account.passwordHash) {
+                    showAuthFeedback('That password does not match this account.');
+                    return;
+                }
+                finishDemoSignIn(account);
+            } catch (err) {
+                showAuthFeedback(err.message || 'Unable to sign in in this browser.');
+            }
+        }
+
         function selectCreateMethod(method) {
-            state.pendingSignup.method = method;
+            if (method === 'google') {
+                showAuthFeedback('Google sign-in is not connected yet. Use the email demo option instead.');
+                return;
+            }
+            state.pendingSignup.method = 'email';
+            clearAuthFeedback();
             setAuthStep('enter_email');
         }
 
         function handleSendVerificationCode(e) {
             e.preventDefault();
-            const email = document.getElementById('createEmailInput')?.value.trim() || '';
+            clearAuthFeedback();
+            const email = document.getElementById('createEmailInput')?.value.trim().toLowerCase() || '';
+            if (!email) {
+                showAuthFeedback('Enter a valid email address.');
+                return;
+            }
+            if (readDemoAccounts().some(a => a.email.toLowerCase() === email)) {
+                showAuthFeedback('An account with this email already exists. Sign in instead.');
+                return;
+            }
+
             const code = String(Math.floor(100000 + Math.random() * 900000));
             state.pendingSignup.email = email;
             state.pendingSignup.code = code;
@@ -1688,27 +1787,70 @@
             const code = String(Math.floor(100000 + Math.random() * 900000));
             state.pendingSignup.code = code;
             document.getElementById('dispatchedCodePreview').textContent = code;
+            showAuthFeedback('A new demo code was generated in this page.', 'success');
         }
 
         function handleVerifyCodeSubmit(e) {
             e.preventDefault();
+            clearAuthFeedback();
             const entered = document.getElementById('verificationCodeInput')?.value.trim() || '';
-            if (entered === state.pendingSignup.code) {
+            if (entered === state.pendingSignup.code && entered.length === 6) {
                 setAuthStep('create_credentials');
+            } else {
+                showAuthFeedback('That code is not correct. Use the demo code shown above.');
             }
         }
 
-        function handleCreateCredentialsSubmit(e) {
+        async function handleCreateCredentialsSubmit(e) {
             e.preventDefault();
-            const u = document.getElementById('newUsernameInput')?.value.trim() || 'Player';
-            state.currentUser = { username: u, email: state.pendingSignup.email, provider: state.pendingSignup.method };
-            document.getElementById('signedInUsernameTitle').textContent = u;
-            document.getElementById('signedInEmailSubtitle').textContent = state.pendingSignup.email;
-            setAuthStep('signed_in');
+            clearAuthFeedback();
+            const username = document.getElementById('newUsernameInput')?.value.trim() || '';
+            const password = document.getElementById('newPasswordInput')?.value || '';
+            const email = state.pendingSignup.email;
+
+            if (!/^[a-zA-Z0-9_-]{3,24}$/.test(username)) {
+                showAuthFeedback('Use 3–24 characters: letters, numbers, underscores, or hyphens.');
+                return;
+            }
+            if (password.length < 8) {
+                showAuthFeedback('Choose a password with at least 8 characters.');
+                return;
+            }
+
+            const accounts = readDemoAccounts();
+            if (accounts.some(a => a.username.toLowerCase() === username.toLowerCase())) {
+                showAuthFeedback('That username is already taken. Choose another one.');
+                return;
+            }
+            if (accounts.some(a => a.email.toLowerCase() === email.toLowerCase())) {
+                showAuthFeedback('An account with this email already exists. Sign in instead.');
+                return;
+            }
+
+            try {
+                const salt = crypto.getRandomValues(new Uint8Array(16));
+                const saltHex = Array.from(salt).map(b => b.toString(16).padStart(2, '0')).join('');
+                const passwordHash = await hashDemoPassword(password, saltHex);
+                const account = {
+                    username,
+                    email,
+                    salt: saltHex,
+                    passwordHash,
+                    createdAt: new Date().toISOString()
+                };
+                accounts.push(account);
+                localStorage.setItem('nexusArcadeDemoAccounts', JSON.stringify(accounts));
+                finishDemoSignIn(account);
+            } catch (err) {
+                showAuthFeedback(err.message || 'Could not save this demo account.');
+            }
         }
 
         function handleSignOut() {
             state.currentUser = null;
+            updateAuthNavigation();
+            clearAuthFeedback();
+            document.getElementById('signInPassword').value = '';
             setAuthStep('signin');
         }
 
