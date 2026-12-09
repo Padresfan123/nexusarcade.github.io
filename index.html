@@ -936,9 +936,7 @@
                 type: 'dom',
                 icon: 'fa-football',
                 color: 'from-emerald-400 to-cyan-600',
-                desc: '3D cyber-gridiron showdown! Drive the glowing football into the end zone before time expires.',
-                isNew: true,
-                releaseDate: 'December 8, 2026'
+                desc: '3D cyber-gridiron showdown! Drive the glowing football into the end zone before time expires.'
             },
             {
                 id: '2048',
@@ -1058,9 +1056,7 @@
                 type: 'dom',
                 icon: 'fa-bullseye',
                 color: 'from-cyan-400 to-purple-600',
-                desc: 'Command a central laser spire against 360° swarms of attack bots and ships! Upgrade offense & defense in real time.',
-                isNew: true,
-                releaseDate: 'December 9, 2026'
+                desc: 'Command a central laser spire against 360° swarms of attack bots and ships! Upgrade offense & defense in real time.'
             }
         ];
 
@@ -1115,6 +1111,19 @@
 
         const TODAY_UPDATE_DATE = '2026-12-09';
         const UPDATE_CHANGELOG_ENTRIES = [
+            {
+                date: '2026-12-09',
+                title: 'New Mini-Game: Cyber Bastion Central Laser Defense',
+                category: 'New Game',
+                borderClass: 'border-purple-500/30',
+                iconBgClass: 'bg-purple-500/15 border-purple-500/30 text-purple-400',
+                badgeClass: 'bg-purple-500/20 text-purple-300',
+                icon: 'fa-bullseye',
+                desc: 'Command a central laser tower against 360° waves of bots and ships, upgrading Attack and Defense systems in real time.',
+                actionLabel: 'Play Cyber Bastion',
+                actionBtnClass: 'bg-purple-600 hover:bg-purple-500',
+                gameId: 'bastion'
+            },
             {
                 date: '2026-12-09',
                 title: 'Procedural Web Audio Soundtracks Across All Cabinets',
@@ -1642,7 +1651,6 @@
                                 ${renderGameIconMarkup(game, 'w-6 h-6')}
                             </div>
                             <div class="flex items-center gap-1.5 flex-wrap justify-end">
-                                ${game.isNew ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">New</span>' : ''}
                                 <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-white/5 text-gray-300 border border-white/10">
                                     ${categoryLabels[game.category] || game.category}
                                 </span>
