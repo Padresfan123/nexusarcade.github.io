@@ -321,7 +321,7 @@
                     <h1 class="text-xl font-extrabold tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-indigo-400 to-pink-500 font-display">
                         NEXUS ARCADE
                     </h1>
-                    <p class="text-[10px] text-gray-400 uppercase tracking-widest font-semibold">18 Retro Mini-Games</p>
+                    <p class="text-[10px] text-gray-400 uppercase tracking-widest font-semibold">19 Retro Mini-Games</p>
                 </div>
             </div>
 
@@ -386,14 +386,14 @@
             <!-- Filter Category Tabs -->
             <div class="flex items-center justify-between border-b border-gray-800 pb-4 mb-6 gap-4 overflow-x-auto">
                 <div class="flex items-center gap-2">
-                    <button onclick="switchCategory('all')" id="tab-all" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white whitespace-nowrap">All Games (18)</button>
+                    <button onclick="switchCategory('all')" id="tab-all" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white whitespace-nowrap">All Games (19)</button>
                     <button onclick="switchCategory('arcade')" id="tab-arcade" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold text-gray-400 hover:text-white hover:bg-[#16162e] transition-all whitespace-nowrap">Arcade & Action</button>
                     <button onclick="switchCategory('puzzle')" id="tab-puzzle" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold text-gray-400 hover:text-white hover:bg-[#16162e] transition-all whitespace-nowrap">Puzzle & Brain</button>
                     <button onclick="switchCategory('board')" id="tab-board" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold text-gray-400 hover:text-white hover:bg-[#16162e] transition-all whitespace-nowrap">Board Games</button>
                     <button onclick="switchCategory('cards')" id="tab-cards" class="category-tab px-4 py-2 rounded-xl text-sm font-semibold text-gray-400 hover:text-white hover:bg-[#16162e] transition-all whitespace-nowrap">Cards & Strategy</button>
                 </div>
                 <div class="text-xs text-gray-400 font-medium whitespace-nowrap">
-                    Showing <span id="gameCount" class="text-indigo-400 font-bold">18</span> titles
+                    Showing <span id="gameCount" class="text-indigo-400 font-bold">19</span> titles
                 </div>
             </div>
 
@@ -845,7 +845,7 @@
             <div class="flex items-center gap-2">
                 <span class="font-bold text-gray-300 font-display">NEXUS ARCADE</span>
                 <span>•</span>
-                <span>18 Instant Browser Games</span>
+                <span>19 Instant Browser Games</span>
             </div>
             <div>Use Arrow Keys, WASD, Mouse, or Touch Controls.</div>
         </div>
@@ -1049,6 +1049,18 @@
                 icon: 'fa-tower-broadcast',
                 color: 'from-emerald-500 to-indigo-600',
                 desc: 'Deploy and upgrade Laser, Plasma, and Frost turrets to defend your core against waves.'
+            },
+            {
+                id: 'bastion',
+                title: 'Cyber Bastion',
+                subtitle: 'Buy Attack & Defense Upgrades • Click Arena to Fire Assist Laser',
+                category: 'cards',
+                type: 'dom',
+                icon: 'fa-bullseye',
+                color: 'from-cyan-400 to-purple-600',
+                desc: 'Command a central laser spire against 360° swarms of attack bots and ships! Upgrade offense & defense in real time.',
+                isNew: true,
+                releaseDate: 'December 9, 2026'
             }
         ];
 
@@ -1070,7 +1082,8 @@
             backgammon: 'Click Roll Dice, then click a highlighted cyan point to move checkers counterclockwise toward point 24. Once all 15 checkers enter points 19–24, bear them off to win.',
             euchre: 'You and North play against East and West. Follow the led suit if you can. The Jack of trump (Right Bower) and same-color Jack (Left Bower) are the highest trumps. First to 10 wins.',
             hearts: 'Select 3 cards to pass before each hand (except Keeper rounds). The holder of 2♣ leads first. Avoid taking Hearts (1 pt) and Q♠ (13 pts), or capture all 26 to Shoot the Moon!',
-            toweridle: 'Select Laser, Plasma, or Frost at the bottom HUD, then click any "+" pad to build a turret. Click an existing turret to upgrade it up to Level 5, or launch the next wave early for +15 credits.'
+            toweridle: 'Select Laser, Plasma, or Frost at the bottom HUD, then click any "+" pad to build a turret. Click an existing turret to upgrade it up to Level 5, or launch the next wave early for +15 credits.',
+            bastion: 'Your central Bastion tower automatically blasts incoming bots and ships with neon lasers. Spend earned credits on Attack Upgrades (Laser Damage, Fire Rate, Multi-Beam, Range) and Defense Upgrades (Max Shield, Regen, Armor, Shockwave Nova), or click/tap the arena to fire manual assist lasers!'
         };
 
         const BADGES = [
@@ -1437,6 +1450,15 @@
                     [392.00, 0.5, 65.41], [349.23, 0.5, 0], [293.66, 1.0, 73.42],
                     [233.08, 0.5, 58.27], [349.23, 0.5, 0], [440.00, 0.5, 58.27], [392.00, 0.5, 0],
                     [293.66, 1.0, 73.42], [196.00, 1.0, 49.00]
+                ]
+            },
+            bastion: {
+                bpm: 136, leadWave: 'triangle', bassWave: 'sawtooth', leadGain: 0.042, bassGain: 0.046,
+                notes: [
+                    [261.63, 0.5, 65.41], [392.00, 0.5, 0], [523.25, 0.5, 65.41], [493.88, 0.5, 0],
+                    [392.00, 0.5, 98.00], [440.00, 0.5, 0], [523.25, 1.0, 130.81],
+                    [293.66, 0.5, 73.42], [440.00, 0.5, 0], [587.33, 0.5, 73.42], [523.25, 0.5, 0],
+                    [493.88, 0.5, 98.00], [392.00, 0.5, 0], [523.25, 1.0, 130.81]
                 ]
             }
         };
@@ -2251,7 +2273,8 @@
                 backgammon: () => createBackgammonGame(domEl),
                 euchre: () => createEuchreGame(domEl),
                 hearts: () => createHeartsGame(domEl),
-                toweridle: () => createTowerIdleGame(canvasEl)
+                toweridle: () => createTowerIdleGame(canvasEl),
+                bastion: () => createBastionGame(domEl)
             };
 
             const createFn = factories[game.id];
@@ -5701,6 +5724,578 @@
             loop();
 
             return { cleanup() { canvas.removeEventListener('pointerdown', onClick); } };
+        }
+
+        // --- 20. CYBER BASTION (CENTRAL TOWER IDLE LASER DEFENSE) ---
+        function createBastionGame(container) {
+            let credits = 60;
+            let wave = 1;
+            let kills = 0;
+            let enemiesToSpawn = 8;
+            let enemiesSpawnedInWave = 0;
+            let spawnCooldown = 25;
+            let fireCooldown = 0;
+            let pulseCooldown = 0;
+            let turretAngle = 0;
+            let alive = true;
+            let rafId = null;
+
+            // Central Tower Stats & Upgrade Levels
+            const upg = {
+                damage: { lvl: 1, cost: 25, mult: 1.42 },
+                fireRate: { lvl: 1, cost: 30, mult: 1.45 },
+                multiBeam: { lvl: 1, cost: 85, mult: 2.35, max: 5 },
+                range: { lvl: 1, cost: 25, mult: 1.38, max: 10 },
+                maxHp: { lvl: 1, cost: 25, mult: 1.40 },
+                regen: { lvl: 1, cost: 30, mult: 1.45 },
+                armor: { lvl: 1, cost: 35, mult: 1.48, max: 12 },
+                nova: { lvl: 0, cost: 75, mult: 1.75, max: 8 }
+            };
+
+            const getTowerDamage = () => Math.round(14 * Math.pow(1.34, upg.damage.lvl - 1));
+            const getFireInterval = () => Math.max(6, Math.round(34 * Math.pow(0.86, upg.fireRate.lvl - 1)));
+            const getBeamCount = () => upg.multiBeam.lvl;
+            const getTowerRange = () => 135 + (upg.range.lvl - 1) * 16;
+            const getMaxHp = () => Math.round(120 + (upg.maxHp.lvl - 1) * 55 + Math.pow(upg.maxHp.lvl - 1, 1.45) * 15);
+            const getRegenPerSec = () => +(1.5 + (upg.regen.lvl - 1) * 1.6).toFixed(1);
+            const getArmorPct = () => Math.min(65, (upg.armor.lvl - 1) * 5);
+            const getNovaDmg = () => upg.nova.lvl === 0 ? 0 : Math.round(32 * Math.pow(1.38, upg.nova.lvl - 1));
+
+            let hp = getMaxHp();
+            let enemies = [];
+            let lasers = [];
+            let particles = [];
+            let shockwaves = [];
+
+            container.innerHTML = `
+                <div class="w-full max-w-5xl flex flex-col lg:flex-row items-stretch justify-center gap-4">
+                    <!-- Left / Top: Central Tower Radar Arena -->
+                    <div class="flex-1 flex flex-col items-center bg-[#090917] border border-cyan-500/30 rounded-2xl p-3 shadow-xl">
+                        <div class="w-full flex flex-wrap items-center justify-between gap-2 px-2 pb-2.5 text-xs">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 font-extrabold text-cyan-300 font-display" id="cb-wave-badge">WAVE 1</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 font-extrabold text-amber-300 font-mono" id="cb-credits-badge">⚡ 60 CR</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-gray-400 font-semibold" id="cb-kills-badge">Destroyed: 0</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 font-extrabold text-emerald-300 font-mono" id="cb-hp-badge">HP 120/120</span>
+                            </div>
+                        </div>
+
+                        <div class="relative w-full flex items-center justify-center rounded-xl overflow-hidden border border-indigo-500/25 bg-[#05060f]">
+                            <canvas id="cb-canvas" width="460" height="420" class="w-full max-w-[460px] h-auto block cursor-crosshair"></canvas>
+                        </div>
+
+                        <div class="w-full flex items-center justify-between text-[11px] text-gray-400 px-2 pt-2">
+                            <span><i class="fa-solid fa-crosshairs text-cyan-400 mr-1"></i>Auto-Laser Defense Active</span>
+                            <span>Click/Tap arena for Manual Laser Assist</span>
+                        </div>
+                    </div>
+
+                    <!-- Right / Bottom: Attack & Defense Upgrade Deck -->
+                    <div class="w-full lg:w-[370px] flex flex-col gap-3">
+                        <!-- Attack Upgrades -->
+                        <div class="bg-[#101024] border border-rose-500/30 rounded-2xl p-3.5 shadow-lg">
+                            <div class="flex items-center justify-between mb-2.5">
+                                <h4 class="text-xs font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-1.5 font-display">
+                                    <i class="fa-solid fa-bolt"></i> Attack Systems
+                                </h4>
+                                <span class="text-[10px] text-gray-400 font-mono" id="cb-dps-summary">14 DMG</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2" id="cb-atk-grid"></div>
+                        </div>
+
+                        <!-- Defense Upgrades -->
+                        <div class="bg-[#101024] border border-cyan-500/30 rounded-2xl p-3.5 shadow-lg">
+                            <div class="flex items-center justify-between mb-2.5">
+                                <h4 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5 font-display">
+                                    <i class="fa-solid fa-shield-halved"></i> Defense Systems
+                                </h4>
+                                <span class="text-[10px] text-gray-400 font-mono" id="cb-def-summary">+1.5 HP/s</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2" id="cb-def-grid"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const canvas = document.getElementById('cb-canvas');
+            const ctx = canvas.getContext('2d');
+            const CX = canvas.width / 2;
+            const CY = canvas.height / 2;
+            const TOWER_R = 22;
+
+            function spawnExplosion(x, y, color, count = 10) {
+                for (let i = 0; i < count; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 1 + Math.random() * 3.2;
+                    particles.push({
+                        x, y,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd,
+                        life: 22 + Math.floor(Math.random() * 12),
+                        maxLife: 34,
+                        color
+                    });
+                }
+            }
+
+            function spawnEnemy() {
+                const angle = Math.random() * Math.PI * 2;
+                const dist = Math.hypot(CX, CY) + 22;
+                const x = CX + Math.cos(angle) * dist;
+                const y = CY + Math.sin(angle) * dist;
+
+                const isBoss = enemiesSpawnedInWave === enemiesToSpawn - 1 && wave % 5 === 0;
+                const isShip = !isBoss && (wave >= 2 && Math.random() < Math.min(0.45, 0.15 + wave * 0.03));
+
+                let maxEnemyHp = Math.round((22 + wave * 11) * Math.pow(1.13, wave - 1));
+                let speed = Math.min(2.1, 0.72 + wave * 0.035);
+                let dmg = Math.round(8 + wave * 2.5);
+                let reward = 6 + Math.floor(wave * 1.6);
+                let radius = 8;
+                let kind = 'bot';
+                let color = '#f43f5e';
+
+                if (isShip) {
+                    kind = 'ship';
+                    maxEnemyHp = Math.round(maxEnemyHp * 1.65);
+                    speed *= 0.85;
+                    dmg = Math.round(dmg * 1.4);
+                    reward = Math.round(reward * 1.7);
+                    radius = 11;
+                    color = '#fb923c';
+                } else if (isBoss) {
+                    kind = 'boss';
+                    maxEnemyHp = Math.round(maxEnemyHp * 5.2);
+                    speed *= 0.55;
+                    dmg = Math.round(dmg * 2.6);
+                    reward = Math.round(reward * 5);
+                    radius = 17;
+                    color = '#e879f9';
+                }
+
+                enemies.push({
+                    x, y,
+                    hp: maxEnemyHp,
+                    maxHp: maxEnemyHp,
+                    speed,
+                    dmg,
+                    reward,
+                    radius,
+                    kind,
+                    color,
+                    angle: Math.atan2(CY - y, CX - x)
+                });
+                enemiesSpawnedInWave++;
+            }
+
+            function buyUpgrade(key) {
+                if (!alive || state.paused) return;
+                const item = upg[key];
+                if (!item) return;
+                if (item.max && item.lvl >= item.max) return;
+                if (credits < item.cost) return;
+
+                credits -= item.cost;
+                const prevMaxHp = getMaxHp();
+                item.lvl++;
+                item.cost = Math.round(item.cost * item.mult);
+
+                if (key === 'maxHp') {
+                    const gained = getMaxHp() - prevMaxHp;
+                    hp = Math.min(getMaxHp(), hp + gained);
+                }
+                if (key === 'nova' && item.lvl === 1) {
+                    pulseCooldown = 30;
+                }
+
+                playSFX('score');
+                renderUpgradeShop();
+                updateHud();
+            }
+
+            function renderUpgradeShop() {
+                const atkDefs = [
+                    { key: 'damage', name: 'Laser Power', stat: `${getTowerDamage()} DMG`, icon: 'fa-fire' },
+                    { key: 'fireRate', name: 'Overclock Rate', stat: `${(60 / getFireInterval()).toFixed(1)}/s`, icon: 'fa-gauge-high' },
+                    { key: 'multiBeam', name: 'Split Lasers', stat: `${getBeamCount()} Beam${getBeamCount() > 1 ? 's' : ''}`, icon: 'fa-diagram-project' },
+                    { key: 'range', name: 'Radar Range', stat: `${getTowerRange()}m`, icon: 'fa-satellite-dish' }
+                ];
+                const defDefs = [
+                    { key: 'maxHp', name: 'Shield Matrix', stat: `${getMaxHp()} HP`, icon: 'fa-heart-pulse' },
+                    { key: 'regen', name: 'Nano Repair', stat: `+${getRegenPerSec()}/s`, icon: 'fa-kit-medical' },
+                    { key: 'armor', name: 'Hull Plating', stat: `${getArmorPct()}% Block`, icon: 'fa-shield' },
+                    { key: 'nova', name: 'EMP Shockwave', stat: upg.nova.lvl === 0 ? 'Unlock' : `${getNovaDmg()} AoE`, icon: 'fa-wifi' }
+                ];
+
+                const renderBtn = (d, accent) => {
+                    const item = upg[d.key];
+                    const isMax = item.max && item.lvl >= item.max;
+                    const canAfford = !isMax && credits >= item.cost;
+                    return `
+                        <button type="button" data-upg="${d.key}" class="text-left p-2.5 rounded-xl border transition-all flex flex-col justify-between ${canAfford ? `bg-[#161632] hover:bg-[#1e1e44] border-${accent}-400/50 cursor-pointer` : 'bg-[#0b0b18] border-gray-800 opacity-65 cursor-not-allowed'}">
+                            <div class="flex items-center justify-between gap-1 mb-1">
+                                <span class="text-[11px] font-bold text-white truncate"><i class="fa-solid ${d.icon} text-${accent}-400 mr-1"></i>${d.name}</span>
+                                <span class="text-[10px] font-mono text-gray-400 shrink-0">Lv.${item.lvl}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-1 mt-1">
+                                <span class="text-[10px] font-semibold text-gray-300">${d.stat}</span>
+                                <span class="text-[10px] font-extrabold font-mono ${isMax ? 'text-emerald-400' : canAfford ? 'text-amber-300' : 'text-gray-500'}">
+                                    ${isMax ? 'MAX' : `⚡${item.cost}`}
+                                </span>
+                            </div>
+                        </button>
+                    `;
+                };
+
+                const atkGrid = document.getElementById('cb-atk-grid');
+                const defGrid = document.getElementById('cb-def-grid');
+                if (atkGrid) atkGrid.innerHTML = atkDefs.map(d => renderBtn(d, 'rose')).join('');
+                if (defGrid) defGrid.innerHTML = defDefs.map(d => renderBtn(d, 'cyan')).join('');
+
+                const dpsEl = document.getElementById('cb-dps-summary');
+                const defEl = document.getElementById('cb-def-summary');
+                if (dpsEl) dpsEl.textContent = `${getTowerDamage() * getBeamCount()} Burst DMG`;
+                if (defEl) defEl.textContent = `+${getRegenPerSec()} HP/s • ${getArmorPct()}% ARM`;
+
+                container.querySelectorAll('button[data-upg]').forEach(btn => {
+                    btn.onclick = () => buyUpgrade(btn.getAttribute('data-upg'));
+                });
+            }
+
+            function updateHud() {
+                const waveEl = document.getElementById('cb-wave-badge');
+                const credEl = document.getElementById('cb-credits-badge');
+                const killsEl = document.getElementById('cb-kills-badge');
+                const hpEl = document.getElementById('cb-hp-badge');
+                if (waveEl) waveEl.textContent = `WAVE ${wave}`;
+                if (credEl) credEl.textContent = `⚡ ${credits} CR`;
+                if (killsEl) killsEl.textContent = `Destroyed: ${kills}`;
+                if (hpEl) hpEl.textContent = `HP ${Math.ceil(hp)}/${getMaxHp()}`;
+            }
+
+            function onArenaClick(e) {
+                if (!alive || state.paused) return;
+                const rect = canvas.getBoundingClientRect();
+                const mx = ((e.clientX - rect.left) / rect.width) * canvas.width;
+                const my = ((e.clientY - rect.top) / rect.height) * canvas.height;
+
+                // Manual laser assist hits closest enemy near click or fires beam to cursor
+                let hitEnemy = null;
+                let bestDist = 42;
+                for (const en of enemies) {
+                    const d = Math.hypot(en.x - mx, en.y - my);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        hitEnemy = en;
+                    }
+                }
+
+                const manualDmg = Math.max(8, Math.round(getTowerDamage() * 0.75));
+                if (hitEnemy) {
+                    hitEnemy.hp -= manualDmg;
+                    lasers.push({ x1: CX, y1: CY, x2: hitEnemy.x, y2: hitEnemy.y, life: 8, color: '#facc15', width: 3 });
+                    spawnExplosion(hitEnemy.x, hitEnemy.y, '#facc15', 4);
+                } else {
+                    lasers.push({ x1: CX, y1: CY, x2: mx, y2: my, life: 7, color: '#38bdf8', width: 2 });
+                }
+                playSFX('shoot');
+            }
+            canvas.addEventListener('pointerdown', onArenaClick);
+
+            let lastAffordableSnapshot = '';
+
+            function update() {
+                if (!alive || state.paused) return;
+
+                turretAngle += 0.025;
+
+                // Passive Shield Regeneration
+                const maxHp = getMaxHp();
+                if (hp < maxHp) {
+                    hp = Math.min(maxHp, hp + getRegenPerSec() / 60);
+                }
+
+                // Wave Spawning
+                if (enemiesSpawnedInWave < enemiesToSpawn) {
+                    spawnCooldown--;
+                    if (spawnCooldown <= 0) {
+                        spawnEnemy();
+                        spawnCooldown = Math.max(14, 48 - wave * 2);
+                    }
+                } else if (enemies.length === 0) {
+                    wave++;
+                    enemiesSpawnedInWave = 0;
+                    enemiesToSpawn = 7 + wave * 3;
+                    credits += 15 + wave * 4;
+                    recordScore('bastion', kills * 10 + wave * 50);
+                    playSFX('win');
+                    renderUpgradeShop();
+                }
+
+                // Auto-Target & Fire Lasers
+                const range = getTowerRange();
+                if (fireCooldown > 0) fireCooldown--;
+                if (fireCooldown <= 0) {
+                    const inRange = enemies
+                        .map(en => ({ en, dist: Math.hypot(en.x - CX, en.y - CY) }))
+                        .filter(item => item.dist <= range)
+                        .sort((a, b) => a.dist - b.dist);
+
+                    if (inRange.length > 0) {
+                        const beams = Math.min(getBeamCount(), inRange.length);
+                        const dmg = getTowerDamage();
+                        turretAngle = Math.atan2(inRange[0].en.y - CY, inRange[0].en.x - CX);
+
+                        for (let i = 0; i < beams; i++) {
+                            const target = inRange[i].en;
+                            target.hp -= dmg;
+                            lasers.push({
+                                x1: CX,
+                                y1: CY,
+                                x2: target.x,
+                                y2: target.y,
+                                life: 9,
+                                color: i === 0 ? '#22d3ee' : '#a855f7',
+                                width: i === 0 ? 3 : 2.2
+                            });
+                            spawnExplosion(target.x, target.y, '#22d3ee', 3);
+                        }
+                        fireCooldown = getFireInterval();
+                        playSFX('shoot');
+                    }
+                }
+
+                // EMP Shockwave Nova Defense
+                if (upg.nova.lvl > 0) {
+                    if (pulseCooldown > 0) pulseCooldown--;
+                    if (pulseCooldown <= 0 && enemies.some(en => Math.hypot(en.x - CX, en.y - CY) < range * 0.85)) {
+                        const novaDmg = getNovaDmg();
+                        shockwaves.push({ r: TOWER_R, maxR: range * 0.9, life: 22 });
+                        enemies.forEach(en => {
+                            const d = Math.hypot(en.x - CX, en.y - CY);
+                            if (d <= range * 0.9) {
+                                en.hp -= novaDmg;
+                                const pushAng = Math.atan2(en.y - CY, en.x - CX);
+                                en.x += Math.cos(pushAng) * 18;
+                                en.y += Math.sin(pushAng) * 18;
+                            }
+                        });
+                        pulseCooldown = Math.max(120, 260 - upg.nova.lvl * 15);
+                    }
+                }
+
+                // Enemy Movement & Impact with Central Tower
+                const armorMult = 1 - getArmorPct() / 100;
+                for (let i = enemies.length - 1; i >= 0; i--) {
+                    const en = enemies[i];
+                    if (en.hp <= 0) {
+                        credits += en.reward;
+                        kills++;
+                        spawnExplosion(en.x, en.y, en.color, en.kind === 'boss' ? 24 : 10);
+                        recordScore('bastion', kills * 10 + wave * 50);
+                        enemies.splice(i, 1);
+                        continue;
+                    }
+
+                    const dx = CX - en.x;
+                    const dy = CY - en.y;
+                    const dist = Math.hypot(dx, dy);
+                    en.angle = Math.atan2(dy, dx);
+
+                    if (dist <= TOWER_R + en.radius) {
+                        hp -= en.dmg * armorMult;
+                        spawnExplosion(en.x, en.y, '#ef4444', 12);
+                        enemies.splice(i, 1);
+                        playSFX('hit');
+
+                        if (hp <= 0) {
+                            hp = 0;
+                            alive = false;
+                            updateHud();
+                            triggerGameOver('BASTION FALLEN!', `Survived to Wave ${wave} • Destroyed ${kills} Bots & Ships!`);
+                            return;
+                        }
+                    } else {
+                        en.x += (dx / dist) * en.speed;
+                        en.y += (dy / dist) * en.speed;
+                    }
+                }
+
+                lasers.forEach(l => l.life--);
+                lasers = lasers.filter(l => l.life > 0);
+
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.life--;
+                });
+                particles = particles.filter(p => p.life > 0);
+
+                shockwaves.forEach(s => {
+                    s.r += (s.maxR - s.r) * 0.16;
+                    s.life--;
+                });
+                shockwaves = shockwaves.filter(s => s.life > 0);
+
+                // Refresh shop afford states only when button affordability changes
+                const snapshot = Object.keys(upg).map(k => (credits >= upg[k].cost ? '1' : '0')).join('');
+                if (snapshot !== lastAffordableSnapshot) {
+                    lastAffordableSnapshot = snapshot;
+                    renderUpgradeShop();
+                }
+                updateHud();
+            }
+
+            function draw() {
+                ctx.fillStyle = '#05060f';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Radar Concentric Rings & Crosshairs
+                const range = getTowerRange();
+                ctx.strokeStyle = 'rgba(34, 211, 238, 0.08)';
+                ctx.lineWidth = 1;
+                [65, 115, 165, 215].forEach(r => {
+                    ctx.beginPath();
+                    ctx.arc(CX, CY, r, 0, Math.PI * 2);
+                    ctx.stroke();
+                });
+
+                // Active Laser Range Perimeter
+                ctx.strokeStyle = 'rgba(34, 211, 238, 0.25)';
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.arc(CX, CY, range, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // EMP Shockwaves
+                shockwaves.forEach(s => {
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${s.life / 22})`;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(CX, CY, s.r, 0, Math.PI * 2);
+                    ctx.stroke();
+                });
+
+                // Laser Beams
+                lasers.forEach(l => {
+                    ctx.save();
+                    ctx.strokeStyle = l.color;
+                    ctx.shadowColor = l.color;
+                    ctx.shadowBlur = 12;
+                    ctx.lineWidth = l.width;
+                    ctx.beginPath();
+                    ctx.moveTo(l.x1, l.y1);
+                    ctx.lineTo(l.x2, l.y2);
+                    ctx.stroke();
+                    ctx.restore();
+                });
+
+                // Incoming Bots & Ships
+                enemies.forEach(en => {
+                    ctx.save();
+                    ctx.translate(en.x, en.y);
+                    ctx.rotate(en.angle);
+
+                    if (en.kind === 'bot') {
+                        // Little Assault Bot
+                        ctx.fillStyle = en.color;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, en.radius, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#fff';
+                        ctx.fillRect(2, -3, 3, 2);
+                        ctx.fillRect(2, 1, 3, 2);
+                    } else if (en.kind === 'ship') {
+                        // Interceptor Ship Triangle
+                        ctx.fillStyle = en.color;
+                        ctx.beginPath();
+                        ctx.moveTo(en.radius + 3, 0);
+                        ctx.lineTo(-en.radius, -en.radius + 2);
+                        ctx.lineTo(-en.radius + 3, 0);
+                        ctx.lineTo(-en.radius, en.radius - 2);
+                        ctx.closePath();
+                        ctx.fill();
+                    } else {
+                        // Dreadnought Boss Ship
+                        ctx.fillStyle = en.color;
+                        ctx.beginPath();
+                        ctx.moveTo(en.radius + 4, 0);
+                        ctx.lineTo(0, -en.radius);
+                        ctx.lineTo(-en.radius, -en.radius * 0.6);
+                        ctx.lineTo(-en.radius, en.radius * 0.6);
+                        ctx.lineTo(0, en.radius);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    ctx.restore();
+
+                    // Mini Health Bar above damaged bots/ships
+                    if (en.hp < en.maxHp) {
+                        const bw = en.radius * 2.2;
+                        ctx.fillStyle = '#1e293b';
+                        ctx.fillRect(en.x - bw / 2, en.y - en.radius - 7, bw, 3);
+                        ctx.fillStyle = '#10b981';
+                        ctx.fillRect(en.x - bw / 2, en.y - en.radius - 7, bw * Math.max(0, en.hp / en.maxHp), 3);
+                    }
+                });
+
+                // Explosion Particles
+                particles.forEach(p => {
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                    ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+                });
+                ctx.globalAlpha = 1;
+
+                // Central Defense Shield Ring
+                const hpRatio = Math.max(0, hp / getMaxHp());
+                ctx.strokeStyle = hpRatio > 0.35 ? '#22d3ee' : '#f43f5e';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.arc(CX, CY, TOWER_R + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * hpRatio);
+                ctx.stroke();
+
+                // Central Bastion Tower Core & Rotating Laser Turret
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(CX, CY, TOWER_R, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#6366f1';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(CX, CY);
+                ctx.rotate(turretAngle);
+                ctx.fillStyle = '#22d3ee';
+                ctx.fillRect(0, -3.5, TOWER_R + 4, 7);
+                ctx.restore();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(CX, CY, 8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function loop() {
+                rafId = requestAnimationFrame(loop);
+                update();
+                draw();
+            }
+
+            renderUpgradeShop();
+            updateHud();
+            loop();
+
+            return {
+                cleanup() {
+                    if (rafId) cancelAnimationFrame(rafId);
+                    canvas.removeEventListener('pointerdown', onArenaClick);
+                }
+            };
         }
 
         // ==========================================
