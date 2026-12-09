@@ -274,6 +274,40 @@
             border-radius: 0 !important;
             width: 100vw !important;
             height: 100vh !important;
+            border: none !important;
+        }
+
+        /* Hide header, mobile d-pad, and hints in fullscreen so only the game & Exit Fullscreen button show */
+        #gameStageCard.is-game-fullscreen #gameStageHeader,
+        #gameStageCard:fullscreen #gameStageHeader,
+        #gameStageCard.is-game-fullscreen #mobileControls,
+        #gameStageCard:fullscreen #mobileControls,
+        #gameStageCard.is-game-fullscreen #gameStageFooterHint,
+        #gameStageCard:fullscreen #gameStageFooterHint {
+            display: none !important;
+        }
+
+        #gameStageCard.is-game-fullscreen #gameStageBody,
+        #gameStageCard:fullscreen #gameStageBody {
+            height: 100vh !important;
+            max-height: 100vh !important;
+            padding-bottom: 4.25rem !important;
+        }
+
+        #gameStageCard.is-game-fullscreen #gameCanvas,
+        #gameStageCard:fullscreen #gameCanvas {
+            max-height: calc(100vh - 5.5rem) !important;
+        }
+
+        #gameStageCard.is-game-fullscreen #gameStageFooter,
+        #gameStageCard:fullscreen #gameStageFooter {
+            position: fixed !important;
+            bottom: 1rem !important;
+            right: 1rem !important;
+            z-index: 70 !important;
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
         }
     </style>
 </head>
@@ -413,7 +447,7 @@
 
         <div id="gameStageCard" class="bg-[#0f0f1e] border border-indigo-500/30 rounded-2xl w-full flex-grow flex flex-col overflow-hidden shadow-2xl">
             <!-- Game Page Header -->
-            <div class="flex flex-wrap items-center justify-between px-4 py-3 bg-[#15152b] border-b border-gray-800 gap-2">
+            <div id="gameStageHeader" class="flex flex-wrap items-center justify-between px-4 py-3 bg-[#15152b] border-b border-gray-800 gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div id="modalGameIcon" class="w-9 h-9 rounded-lg bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 shrink-0">
                         <i class="fa-solid fa-gamepad"></i>
@@ -534,8 +568,8 @@
             </div>
 
             <!-- Game Bottom Utility Bar with Fullscreen Button -->
-            <div class="bg-[#121226] border-t border-gray-800 px-4 py-3 flex items-center justify-between gap-3">
-                <span class="text-[11px] text-gray-400 hidden sm:inline">
+            <div id="gameStageFooter" class="bg-[#121226] border-t border-gray-800 px-4 py-3 flex items-center justify-between gap-3">
+                <span id="gameStageFooterHint" class="text-[11px] text-gray-400 hidden sm:inline">
                     <i class="fa-solid fa-keyboard text-indigo-400 mr-1.5"></i>Press <kbd class="px-1.5 py-0.5 bg-black/40 rounded border border-gray-700 text-[10px]">P</kbd> to pause, or click Fullscreen for theater view.
                 </span>
                 <button type="button" onclick="toggleGameFullscreen()" id="fullscreenGameBtn" class="ml-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600/30 to-cyan-600/30 hover:from-indigo-600 hover:to-cyan-600 border border-cyan-500/40 text-cyan-300 hover:text-white text-xs sm:text-sm font-bold shadow-md transition-all" title="Toggle Fullscreen">
@@ -1041,12 +1075,12 @@
             {
                 id: 'toweridle',
                 title: 'Neon Tower Defense',
-                subtitle: 'Click Pads to Build • Click Towers to Upgrade',
+                subtitle: 'Select Turret • Click Pads to Build • Click Towers to Upgrade',
                 category: 'cards',
-                type: 'canvas',
+                type: 'dom',
                 icon: 'fa-tower-broadcast',
                 color: 'from-emerald-500 to-indigo-600',
-                desc: 'Deploy and upgrade Laser, Plasma, and Frost turrets to defend your core against waves.'
+                desc: 'Deploy Laser, Plasma, and Frost turrets and buy individual Damage, Fire Rate, and Range upgrades.'
             },
             {
                 id: 'bastion',
@@ -2281,7 +2315,7 @@
                 backgammon: () => createBackgammonGame(domEl),
                 euchre: () => createEuchreGame(domEl),
                 hearts: () => createHeartsGame(domEl),
-                toweridle: () => createTowerIdleGame(canvasEl),
+                toweridle: () => createTowerIdleGame(domEl),
                 bastion: () => createBastionGame(domEl)
             };
 
@@ -2349,12 +2383,13 @@
 
         function closeGameModal() {
             const stageCard = document.getElementById('gameStageCard');
-            if (stageCard && stageCard.classList.contains('stage-pseudo-fullscreen')) {
-                stageCard.classList.remove('stage-pseudo-fullscreen');
+            if (stageCard) {
+                stageCard.classList.remove('stage-pseudo-fullscreen', 'is-game-fullscreen');
             }
             if (document.fullscreenElement) {
                 try { document.exitFullscreen(); } catch (e) {}
             }
+            syncFullscreenButtonUI(false);
             cleanupActiveGame();
             state.activeGameId = null;
             switchCategory(state.category || 'all');
@@ -2372,21 +2407,30 @@
             document.getElementById('directionsModal').classList.add('hidden');
         }
 
-        function toggleGameFullscreen() {
+        function syncFullscreenButtonUI(isFullscreen) {
             const stageCard = document.getElementById('gameStageCard');
             const icon = document.getElementById('fullscreenGameIcon');
             const label = document.getElementById('fullscreenGameLabel');
+            if (stageCard) {
+                stageCard.classList.toggle('is-game-fullscreen', isFullscreen);
+            }
+            if (icon) icon.className = isFullscreen ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
+            if (label) label.textContent = isFullscreen ? 'Exit Fullscreen' : 'Fullscreen';
+        }
+
+        function toggleGameFullscreen() {
+            const stageCard = document.getElementById('gameStageCard');
             if (!stageCard) return;
 
-            const isPseudo = stageCard.classList.contains('stage-pseudo-fullscreen');
-            if (document.fullscreenElement || isPseudo) {
+            const isCurrentlyFull = Boolean(document.fullscreenElement) || stageCard.classList.contains('stage-pseudo-fullscreen');
+            if (isCurrentlyFull) {
                 stageCard.classList.remove('stage-pseudo-fullscreen');
                 if (document.fullscreenElement) {
                     try { document.exitFullscreen(); } catch (e) {}
                 }
-                if (icon) icon.className = 'fa-solid fa-expand';
-                if (label) label.textContent = 'Fullscreen';
+                syncFullscreenButtonUI(false);
             } else {
+                syncFullscreenButtonUI(true);
                 if (stageCard.requestFullscreen) {
                     stageCard.requestFullscreen().catch(() => {
                         stageCard.classList.add('stage-pseudo-fullscreen');
@@ -2394,10 +2438,15 @@
                 } else {
                     stageCard.classList.add('stage-pseudo-fullscreen');
                 }
-                if (icon) icon.className = 'fa-solid fa-compress';
-                if (label) label.textContent = 'Exit Fullscreen';
             }
         }
+
+        document.addEventListener('fullscreenchange', () => {
+            const stageCard = document.getElementById('gameStageCard');
+            if (!stageCard) return;
+            const isFull = Boolean(document.fullscreenElement) || stageCard.classList.contains('stage-pseudo-fullscreen');
+            syncFullscreenButtonUI(isFull);
+        });
 
         function handleTouchInput(dir) {
             if (state.activeInstance && typeof state.activeInstance.onTouch === 'function') {
@@ -5212,14 +5261,10 @@
                     <!-- Color Customization Overlay -->
                     <div id="nf-color-page" class="hidden absolute inset-0 z-40 bg-[#05080c]/95 backdrop-blur-md flex flex-col items-center justify-center p-5">
                         <h3 class="font-display text-2xl sm:text-3xl font-black text-white uppercase tracking-wider mb-1">Customize Core</h3>
-                        <p class="text-xs text-gray-400 uppercase tracking-widest mb-6">Select Your Neon Signature</p>
-                        <div class="flex flex-wrap justify-center gap-4 max-w-sm mb-6">
-                            ${swatches.map(s => `
-                                <button type="button" data-nf-hex="${s.hex}" data-nf-num="${s.num}" class="w-12 h-12 rounded-full border-2 border-white/30 hover:scale-110 hover:border-white transition-transform" style="background:${s.hex};box-shadow:0 0 15px ${s.hex};"></button>
-                            `).join('')}
-                        </div>
-                        <button id="nf-close-color-btn" type="button" class="px-6 py-2.5 rounded-lg font-display text-xs font-black uppercase tracking-widest bg-indigo-600 hover:bg-indigo-500 text-white">
-                            Back to Game
+                        <p class="text-xs text-gray-400 uppercase tracking-widest mb-5">Select Your Neon Energy Signature</p>
+                        <div id="nf-swatches" class="flex flex-wrap justify-center gap-3 mb-6"></div>
+                        <button id="nf-close-color-btn" type="button" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-display text-xs font-black uppercase tracking-wider shadow-lg transition-all">
+                            Confirm Color
                         </button>
                     </div>
                 </div>
@@ -5230,508 +5275,865 @@
             const hudEl = document.getElementById('nf-hud');
             const overlayEl = document.getElementById('nf-overlay');
             const colorPageEl = document.getElementById('nf-color-page');
-            const announceEl = document.getElementById('nf-announcement');
-            const announceTextEl = document.getElementById('nf-announcement-text');
-            const scorePlayerEl = document.getElementById('nf-score-player');
-            const scoreAIEl = document.getElementById('nf-score-ai');
-            const timeDisplayEl = document.getElementById('nf-time');
-            const headerEl = document.getElementById('nf-header');
-            const subtitleEl = document.getElementById('nf-subtitle');
-            const nameInputEl = document.getElementById('nf-name-input');
             const stepNameEl = document.getElementById('nf-step-name');
             const stepDiffEl = document.getElementById('nf-step-diff');
+            const nameInputEl = document.getElementById('nf-name-input');
+            const timeBtnEl = document.getElementById('nf-time-btn');
+            const headerEl = document.getElementById('nf-header');
+            const subtitleEl = document.getElementById('nf-subtitle');
+            const announceEl = document.getElementById('nf-announcement');
+            const announceTextEl = document.getElementById('nf-announcement-text');
 
-            // --- THREE.JS 3D SCENE SETUP ---
-            let scene, camera, renderer, pitchMesh, ball, player, ai, ballLight, playerLight, aiLight;
-            const FIELD_W = 40, FIELD_L = 80, PLAYER_RAD = 1.2, BALL_RAD = 0.7;
-            const targetPos = new THREE.Vector3(0, 0.6, FIELD_L / 4);
-            const raycaster = new THREE.Raycaster();
-            const mouse = new THREE.Vector2();
+            // Populate color swatches
+            const swatchContainer = document.getElementById('nf-swatches');
+            swatches.forEach(sw => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-11 h-11 rounded-full border-2 border-white/40 transition-transform hover:scale-110 shadow-lg';
+                btn.style.backgroundColor = sw.hex;
+                btn.style.boxShadow = `0 0 14px ${sw.hex}`;
+                btn.onclick = () => {
+                    coreHex = sw.hex;
+                    coreNum = sw.num;
+                    applyCoreColor();
+                    playSFX('click');
+                };
+                swatchContainer.appendChild(btn);
+            });
 
-            function init3D() {
-                const w = canvasWrap.clientWidth || 720;
-                const h = canvasWrap.clientHeight || 500;
+            // Initialize Three.js 3D Gridiron Scene
+            let scene = null, camera = null, renderer = null;
+            let playerMesh = null, aiMesh = null, ballMesh = null;
+            let playerMat = null, playerGlow = null;
+            const FIELD_W = 28, FIELD_L = 46;
+            const targetPos = { x: 0, z: 14 };
+            const playerPos = { x: 0, z: 14 };
+            const aiPos = { x: 0, z: -12 };
+            const ballPos = { x: 0, z: 4, vx: 0, vz: 0 };
 
+            if (typeof THREE !== 'undefined' && canvasWrap) {
                 scene = new THREE.Scene();
-                scene.fog = new THREE.FogExp2(0x05080c, 0.013);
+                scene.background = new THREE.Color(0x05080c);
+                scene.fog = new THREE.FogExp2(0x05080c, 0.015);
 
-                camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 220);
-                camera.position.set(0, 46, 62);
-                camera.lookAt(0, 0, 0);
+                const w = canvasWrap.clientWidth || 760;
+                const h = canvasWrap.clientHeight || 520;
+                camera = new THREE.PerspectiveCamera(48, w / h, 0.1, 200);
+                camera.position.set(0, 29, 31);
+                camera.lookAt(0, 0, -2);
 
                 renderer = new THREE.WebGLRenderer({ antialias: true });
                 renderer.setSize(w, h);
                 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
                 canvasWrap.appendChild(renderer.domElement);
 
-                // Pitch & Grid
-                pitchMesh = new THREE.Mesh(
-                    new THREE.PlaneGeometry(FIELD_W, FIELD_L + 20),
-                    new THREE.MeshStandardMaterial({ color: 0x0a1018 })
-                );
-                pitchMesh.rotation.x = -Math.PI / 2;
-                scene.add(pitchMesh);
-                scene.add(new THREE.GridHelper(100, 50, 0x00ff00, 0x1a2a3a));
+                const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+                scene.add(ambient);
+                const dirLight = new THREE.DirectionalLight(0x22d3ee, 1.1);
+                dirLight.position.set(12, 28, 18);
+                scene.add(dirLight);
 
-                // End Zone Lines
-                const ezGeo = new THREE.PlaneGeometry(FIELD_W, 0.8);
-                const topEz = new THREE.Mesh(ezGeo, new THREE.MeshBasicMaterial({ color: 0x00ff00 }));
-                topEz.rotation.x = -Math.PI / 2;
-                topEz.position.set(0, 0.03, -FIELD_L / 2);
-                scene.add(topEz);
+                // Turf Plane
+                const fieldGeo = new THREE.PlaneGeometry(FIELD_W, FIELD_L);
+                const fieldMat = new THREE.MeshStandardMaterial({ color: 0x071318, roughness: 0.85 });
+                const fieldMesh = new THREE.Mesh(fieldGeo, fieldMat);
+                fieldMesh.rotation.x = -Math.PI / 2;
+                scene.add(fieldMesh);
 
-                const botEz = new THREE.Mesh(ezGeo, new THREE.MeshBasicMaterial({ color: 0xff007f }));
-                botEz.rotation.x = -Math.PI / 2;
-                botEz.position.set(0, 0.03, FIELD_L / 2);
-                scene.add(botEz);
+                // Yard Lines & Sidelines
+                const lineMat = new THREE.LineBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.45 });
+                for (let z = -FIELD_L / 2; z <= FIELD_L / 2; z += 4.6) {
+                    const pts = [new THREE.Vector3(-FIELD_W / 2, 0.03, z), new THREE.Vector3(FIELD_W / 2, 0.03, z)];
+                    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
+                }
+                const borderPts = [
+                    new THREE.Vector3(-FIELD_W / 2, 0.05, -FIELD_L / 2),
+                    new THREE.Vector3(FIELD_W / 2, 0.05, -FIELD_L / 2),
+                    new THREE.Vector3(FIELD_W / 2, 0.05, FIELD_L / 2),
+                    new THREE.Vector3(-FIELD_W / 2, 0.05, FIELD_L / 2),
+                    new THREE.Vector3(-FIELD_W / 2, 0.05, -FIELD_L / 2)
+                ];
+                scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(borderPts), new THREE.LineBasicMaterial({ color: 0x22d3ee })));
 
-                // Side Walls
-                const wallGeo = new THREE.BoxGeometry(1, 3.5, FIELD_L + 20);
-                const wallMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0x00ff00, emissiveIntensity: 0.25 });
-                const lWall = new THREE.Mesh(wallGeo, wallMat);
-                lWall.position.set(-FIELD_W / 2 - 0.5, 1.75, 0);
-                scene.add(lWall);
-                const rWall = new THREE.Mesh(wallGeo, wallMat);
-                rWall.position.set(FIELD_W / 2 + 0.5, 1.75, 0);
-                scene.add(rWall);
+                // Touchdown End Zone (Top)
+                const ezGeo = new THREE.PlaneGeometry(FIELD_W, 5);
+                const ezMat = new THREE.MeshBasicMaterial({ color: 0x00ff88, transparent: true, opacity: 0.22 });
+                const ezMesh = new THREE.Mesh(ezGeo, ezMat);
+                ezMesh.rotation.x = -Math.PI / 2;
+                ezMesh.position.set(0, 0.02, -FIELD_L / 2 + 2.5);
+                scene.add(ezMesh);
 
-                // Football
-                const ballGeo = new THREE.SphereGeometry(BALL_RAD, 24, 16);
-                ballGeo.scale(1.15, 0.95, 1.55);
-                ball = new THREE.Mesh(ballGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf3e600, emissiveIntensity: 1.5 }));
-                ball.position.set(0, BALL_RAD, 0);
-                ball.userData = { vx: 0, vz: 0 };
-                scene.add(ball);
-                ballLight = new THREE.PointLight(0xf3e600, 2.5, 18);
-                scene.add(ballLight);
+                // Player Core Sphere
+                playerMat = new THREE.MeshStandardMaterial({ color: coreNum, emissive: coreNum, emissiveIntensity: 0.55 });
+                playerMesh = new THREE.Mesh(new THREE.SphereGeometry(1.15, 24, 24), playerMat);
+                playerMesh.position.set(playerPos.x, 1.15, playerPos.z);
+                playerGlow = new THREE.PointLight(coreNum, 1.4, 14);
+                playerMesh.add(playerGlow);
+                scene.add(playerMesh);
 
-                // Player & AI Cores
-                const pGeo = new THREE.CylinderGeometry(PLAYER_RAD, PLAYER_RAD, 1.2, 32);
-                player = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({ emissive: coreNum, emissiveIntensity: 2 }));
-                player.position.set(0, 0.6, FIELD_L / 4);
-                scene.add(player);
-                playerLight = new THREE.PointLight(coreNum, 2.2, 20);
-                scene.add(playerLight);
+                // AI Defender Sphere
+                const aiMat = new THREE.MeshStandardMaterial({ color: 0xff007f, emissive: 0xff007f, emissiveIntensity: 0.55 });
+                aiMesh = new THREE.Mesh(new THREE.SphereGeometry(1.25, 24, 24), aiMat);
+                aiMesh.position.set(aiPos.x, 1.25, aiPos.z);
+                scene.add(aiMesh);
 
-                ai = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({ emissive: 0xff007f, emissiveIntensity: 2 }));
-                ai.position.set(0, 0.6, -FIELD_L / 4);
-                scene.add(ai);
-                aiLight = new THREE.PointLight(0xff007f, 2.2, 20);
-                scene.add(aiLight);
+                // Neon Football
+                const ballGeo = new THREE.SphereGeometry(0.85, 20, 16);
+                ballGeo.scale(0.85, 0.85, 1.35);
+                const ballMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.5 });
+                ballMesh = new THREE.Mesh(ballGeo, ballMat);
+                ballMesh.position.set(ballPos.x, 0.85, ballPos.z);
+                scene.add(ballMesh);
             }
 
-            function onResize() {
-                if (!renderer || !camera || !canvasWrap) return;
-                const w = canvasWrap.clientWidth || 720;
-                const h = canvasWrap.clientHeight || 500;
-                camera.aspect = w / h;
-                camera.updateProjectionMatrix();
-                renderer.setSize(w, h);
-            }
-
-            function updateTarget(clientX, clientY) {
-                if (nfState !== 'playing' || state.paused || colorOpen) return;
-                const rect = renderer.domElement.getBoundingClientRect();
-                mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-                mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-                raycaster.setFromCamera(mouse, camera);
-                const hits = raycaster.intersectObject(pitchMesh);
-                if (hits.length > 0) {
-                    targetPos.copy(hits[0].point);
-                    targetPos.y = 0.6;
+            function applyCoreColor() {
+                if (playerMat) {
+                    playerMat.color.setHex(coreNum);
+                    playerMat.emissive.setHex(coreNum);
+                }
+                if (playerGlow) playerGlow.color.setHex(coreNum);
+                const pScoreEl = document.getElementById('nf-score-player');
+                if (pScoreEl) {
+                    pScoreEl.style.color = coreHex;
+                    pScoreEl.style.textShadow = `0 0 14px ${coreHex}`;
+                }
+                if (headerEl) {
+                    headerEl.style.color = coreHex;
+                    headerEl.style.textShadow = `0 0 18px ${coreHex}`;
+                }
+                const openColorBtn = document.getElementById('nf-open-color-btn');
+                if (openColorBtn) {
+                    openColorBtn.style.background = coreHex;
+                    openColorBtn.style.boxShadow = `0 0 12px ${coreHex}`;
                 }
             }
 
-            function resetPositions() {
-                player.position.set(0, 0.6, FIELD_L / 4);
-                ai.position.set(0, 0.6, -FIELD_L / 4);
-                ball.position.set(0, BALL_RAD, 0);
-                ball.userData = { vx: 0, vz: 0 };
-                targetPos.copy(player.position);
-                nfState = 'playing';
+            function resetDrivePositions() {
+                playerPos.x = 0; playerPos.z = 15;
+                targetPos.x = 0; targetPos.z = 15;
+                aiPos.x = (Math.random() - 0.5) * 10; aiPos.z = -11;
+                ballPos.x = 0; ballPos.z = 7; ballPos.vx = 0; ballPos.vz = 0;
             }
 
-            function showBanner(text, color) {
+            function showBanner(text, colorHex) {
+                if (!announceEl || !announceTextEl) return;
                 announceTextEl.textContent = text;
-                announceTextEl.style.color = color;
-                announceTextEl.style.textShadow = `0 0 24px ${color}`;
+                announceTextEl.style.color = colorHex;
+                announceTextEl.style.textShadow = `0 0 24px ${colorHex}`;
                 announceEl.classList.remove('opacity-0', 'scale-50');
                 announceEl.classList.add('opacity-100', 'scale-100');
                 if (announceTimer) clearTimeout(announceTimer);
                 announceTimer = setTimeout(() => {
-                    announceEl.classList.remove('opacity-100', 'scale-100');
                     announceEl.classList.add('opacity-0', 'scale-50');
-                }, 1350);
-            }
-
-            function finishMatch() {
-                nfState = 'over';
-                hudEl.classList.add('hidden');
-                const diffMult = currentDifficulty === 'hard' ? 150 : currentDifficulty === 'inbetween' ? 120 : currentDifficulty === 'medium' ? 100 : 75;
-                const totalPts = scores.player * diffMult + (scores.player > scores.ai ? 200 : 0);
-                recordScore('football', totalPts);
-
-                if (scores.player > scores.ai) {
-                    playSFX('win');
-                    triggerGameOver('VICTORY!', `${playerName} defeated the Bot ${scores.player} - ${scores.ai} (+${totalPts} pts)!`, true);
-                } else if (scores.player < scores.ai) {
-                    playSFX('hit');
-                    triggerGameOver('TOUGH LOSS', `Final Score: ${playerName} ${scores.player} - ${scores.ai} Bot`);
-                } else {
-                    playSFX('score');
-                    triggerGameOver('OVERTIME DRAW!', `Tied ${scores.player} - ${scores.ai} (+${totalPts} pts)!`);
-                }
-            }
-
-            function handleScore(scorer) {
-                if (nfState !== 'playing') return;
-                nfState = 'scoring';
-                if (scorer === 'player') {
-                    scores.player += 7;
-                    scorePlayerEl.textContent = scores.player;
-                    recordScore('football', scores.player * 25);
-                    playSFX('win');
-                    showBanner('TOUCHDOWN!', coreHex);
-                } else {
-                    scores.ai += 7;
-                    scoreAIEl.textContent = scores.ai;
-                    playSFX('hit');
-                    showBanner('SACKED!', '#ff007f');
-                }
-
-                if (announceTimer) clearTimeout(announceTimer);
-                announceTimer = setTimeout(() => {
                     announceEl.classList.remove('opacity-100', 'scale-100');
-                    announceEl.classList.add('opacity-0', 'scale-50');
-                    if (scores.player >= 70 || scores.ai >= 70) {
-                        finishMatch();
-                    } else {
-                        resetPositions();
-                    }
-                }, 1450);
+                }, 1150);
             }
 
-            function updatePhysics(dt) {
-                if (nfState !== 'playing' || state.paused || colorOpen) return;
-                const clampedDt = Math.min(dt, 50);
-                timeLeft -= clampedDt / 1000;
-                if (timeLeft <= 0) {
-                    timeLeft = 0;
-                    timeDisplayEl.textContent = '00:00';
-                    finishMatch();
-                    return;
-                }
-                const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
-                const secs = Math.floor(timeLeft % 60).toString().padStart(2, '0');
-                timeDisplayEl.textContent = `${mins}:${secs}`;
-
-                const cfg = difficulties[currentDifficulty] || difficulties.medium;
-                const pSpd = cfg.speed * (clampedDt / 1000);
-                const aiSpd = cfg.aiSpeed * (clampedDt / 1000);
-
-                // Player movement toward pointer target
-                player.position.x += (targetPos.x - player.position.x) * pSpd;
-                player.position.z += (targetPos.z - player.position.z) * pSpd;
-                player.position.x = Math.max(-FIELD_W / 2 + PLAYER_RAD, Math.min(FIELD_W / 2 - PLAYER_RAD, player.position.x));
-                player.position.z = Math.max(-FIELD_L / 2, Math.min(FIELD_L / 2, player.position.z));
-                playerLight.position.set(player.position.x, 2.2, player.position.z);
-
-                // AI defender tracking
-                const distToBall = ai.position.distanceTo(ball.position);
-                const aiTarget = (distToBall < 18 && ball.position.z < 5) ? ball.position : new THREE.Vector3(ball.position.x * 0.7, 0.6, -FIELD_L / 4);
-                ai.position.x += (aiTarget.x - ai.position.x) * aiSpd * cfg.aiReact;
-                ai.position.z += (aiTarget.z - ai.position.z) * aiSpd * cfg.aiReact;
-                ai.position.x = Math.max(-FIELD_W / 2 + PLAYER_RAD, Math.min(FIELD_W / 2 - PLAYER_RAD, ai.position.x));
-                ai.position.z = Math.max(-FIELD_L / 2, Math.min(FIELD_L / 2, ai.position.z));
-                aiLight.position.set(ai.position.x, 2.2, ai.position.z);
-
-                // Ball physics & friction
-                ball.position.x += ball.userData.vx * (clampedDt / 1000);
-                ball.position.z += ball.userData.vz * (clampedDt / 1000);
-                ball.userData.vx *= 0.982;
-                ball.userData.vz *= 0.982;
-                ball.rotation.y += (Math.abs(ball.userData.vx) + Math.abs(ball.userData.vz)) * 0.008;
-
-                if (ball.position.x > FIELD_W / 2 - BALL_RAD || ball.position.x < -FIELD_W / 2 + BALL_RAD) {
-                    ball.userData.vx *= -0.82;
-                    playSFX('click');
-                }
-                ball.position.x = Math.max(-FIELD_W / 2 + BALL_RAD, Math.min(FIELD_W / 2 - BALL_RAD, ball.position.x));
-                ballLight.position.set(ball.position.x, 2.2, ball.position.z);
-
-                // Player collision impulse
-                if (player.position.distanceTo(ball.position) < PLAYER_RAD + BALL_RAD) {
-                    const angle = Math.atan2(ball.position.z - player.position.z, ball.position.x - player.position.x);
-                    ball.userData.vx = Math.cos(angle) * 34;
-                    ball.userData.vz = Math.sin(angle) * 34;
-                    playSFX('shoot');
-                }
-
-                // AI collision impulse
-                if (ai.position.distanceTo(ball.position) < PLAYER_RAD + BALL_RAD) {
-                    const angle = Math.atan2(ball.position.z - ai.position.z, ball.position.x - ai.position.x);
-                    ball.userData.vx = Math.cos(angle) * 28;
-                    ball.userData.vz = Math.sin(angle) * 28;
-                    playSFX('click');
-                }
-
-                // End Zone scoring check
-                if (ball.position.z < -FIELD_L / 2) handleScore('player');
-                else if (ball.position.z > FIELD_L / 2) handleScore('ai');
-            }
-
-            function animate(t) {
-                animId = requestAnimationFrame(animate);
-                if (!lastTime) lastTime = t;
-                updatePhysics(t - lastTime);
-                lastTime = t;
-                if (renderer && scene && camera) renderer.render(scene, camera);
+            function startMatch(diffKey) {
+                currentDifficulty = diffKey || 'medium';
+                scores = { player: 0, ai: 0 };
+                timeLeft = matchDuration;
+                nfState = 'playing';
+                resetDrivePositions();
+                document.getElementById('nf-score-player').textContent = '0';
+                document.getElementById('nf-score-ai').textContent = '0';
+                document.getElementById('nf-pilot-tag').textContent = playerName.toUpperCase();
+                overlayEl.classList.add('hidden');
+                hudEl.classList.remove('hidden');
+                lastTime = performance.now();
+                playSFX('score');
             }
 
             // UI Event Bindings
             document.getElementById('nf-random-btn').onclick = () => {
-                nameInputEl.value = names[Math.floor(Math.random() * names.length)] + Math.floor(Math.random() * 99);
+                nameInputEl.value = names[Math.floor(Math.random() * names.length)];
                 playSFX('click');
             };
-
             document.getElementById('nf-confirm-name-btn').onclick = () => {
-                let val = nameInputEl.value.trim();
-                if (!val) val = 'Rookie' + Math.floor(Math.random() * 99);
-                playerName = val.substring(0, 15);
+                const val = nameInputEl.value.trim();
+                playerName = val || names[Math.floor(Math.random() * names.length)];
                 stepNameEl.classList.add('hidden');
                 stepDiffEl.classList.remove('hidden');
-                headerEl.textContent = `PILOT: ${playerName}`;
-                subtitleEl.textContent = 'Select Combat Tier';
                 playSFX('click');
             };
-
-            document.getElementById('nf-time-btn').onclick = () => {
-                matchDuration = matchDuration === 60 ? 90 : matchDuration === 90 ? 120 : matchDuration === 120 ? 30 : 60;
-                document.getElementById('nf-time-btn').textContent = `MATCH TIME: ${matchDuration}s`;
+            timeBtnEl.onclick = () => {
+                matchDuration = matchDuration === 60 ? 90 : matchDuration === 90 ? 120 : 60;
+                timeBtnEl.textContent = `MATCH TIME: ${matchDuration}s`;
                 playSFX('click');
             };
-
             container.querySelectorAll('button[data-nf-diff]').forEach(btn => {
-                btn.onclick = () => {
-                    currentDifficulty = btn.getAttribute('data-nf-diff');
-                    overlayEl.classList.add('hidden');
-                    hudEl.classList.remove('hidden');
-                    document.getElementById('nf-pilot-tag').textContent = playerName;
-                    scores = { player: 0, ai: 0 };
-                    scorePlayerEl.textContent = '0';
-                    scoreAIEl.textContent = '0';
-                    timeLeft = matchDuration;
-                    playSFX('score');
-                    resetPositions();
-                };
+                btn.onclick = () => startMatch(btn.getAttribute('data-nf-diff'));
             });
 
-            function openColorModal() {
-                colorOpen = true;
-                colorPageEl.classList.remove('hidden');
-            }
-            function closeColorModal() {
-                colorOpen = false;
-                colorPageEl.classList.add('hidden');
-            }
+            const toggleColorModal = (show) => {
+                colorOpen = show;
+                colorPageEl.classList.toggle('hidden', !show);
+            };
+            document.getElementById('nf-open-color-btn').onclick = () => toggleColorModal(true);
+            document.getElementById('nf-hud-color-btn').onclick = () => toggleColorModal(true);
+            document.getElementById('nf-close-color-btn').onclick = () => toggleColorModal(false);
 
-            document.getElementById('nf-open-color-btn').onclick = openColorModal;
-            document.getElementById('nf-hud-color-btn').onclick = openColorModal;
-            document.getElementById('nf-close-color-btn').onclick = closeColorModal;
-
-            container.querySelectorAll('button[data-nf-hex]').forEach(btn => {
-                btn.onclick = () => {
-                    coreHex = btn.getAttribute('data-nf-hex');
-                    coreNum = Number(btn.getAttribute('data-nf-num'));
-                    scorePlayerEl.style.color = coreHex;
-                    scorePlayerEl.style.textShadow = `0 0 14px ${coreHex}`;
-                    headerEl.style.color = coreHex;
-                    headerEl.style.textShadow = `0 0 18px ${coreHex}`;
-                    if (player && playerLight) {
-                        player.material.emissive.setHex(coreNum);
-                        playerLight.color.setHex(coreNum);
-                    }
-                    playSFX('score');
-                    closeColorModal();
-                };
-            });
+            function onKeyDown(e) {
+                if (e.key === 'c' || e.key === 'C') {
+                    if (document.activeElement !== nameInputEl) toggleColorModal(!colorOpen);
+                }
+            }
+            window.addEventListener('keydown', onKeyDown);
 
             function onPointerMove(e) {
-                updateTarget(e.clientX, e.clientY);
+                if (nfState !== 'playing' || !rootEl) return;
+                const rect = rootEl.getBoundingClientRect();
+                const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+                targetPos.x = Math.max(-FIELD_W / 2 + 1.5, Math.min(FIELD_W / 2 - 1.5, nx * (FIELD_W / 2)));
+                targetPos.z = Math.max(-FIELD_L / 2 + 1.5, Math.min(FIELD_L / 2 - 1.5, ny * (FIELD_L / 2)));
             }
-            function onTouchMove(e) {
-                if (e.touches && e.touches[0]) {
-                    e.preventDefault();
-                    updateTarget(e.touches[0].clientX, e.touches[0].clientY);
+            rootEl.addEventListener('pointermove', onPointerMove);
+            rootEl.addEventListener('pointerdown', onPointerMove);
+
+            function updatePhysics(dt) {
+                if (nfState !== 'playing' || state.paused || colorOpen) return;
+
+                timeLeft = Math.max(0, timeLeft - dt);
+                const mins = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+                const secs = String(Math.floor(timeLeft % 60)).padStart(2, '0');
+                document.getElementById('nf-time').textContent = `${mins}:${secs}`;
+
+                if (timeLeft <= 0) {
+                    nfState = 'over';
+                    const won = scores.player >= scores.ai;
+                    recordScore('football', scores.player * 10);
+                    playSFX(won ? 'win' : 'hit');
+                    triggerGameOver(
+                        won ? 'GRIDIRON VICTORY!' : 'FINAL WHISTLE!',
+                        `${playerName}: ${scores.player} — BOT: ${scores.ai}`,
+                        won
+                    );
+                    return;
                 }
-            }
-            function onKey(e) {
-                if ((e.key === 'c' || e.key === 'C') && document.activeElement !== nameInputEl) {
-                    if (colorOpen) closeColorModal();
-                    else openColorModal();
+
+                const cfg = difficulties[currentDifficulty] || difficulties.medium;
+
+                // Move Player toward pointer
+                const pdx = targetPos.x - playerPos.x;
+                const pdz = targetPos.z - playerPos.z;
+                const pdist = Math.hypot(pdx, pdz);
+                if (pdist > 0.1) {
+                    const step = Math.min(pdist, cfg.speed * dt * 2.2);
+                    playerPos.x += (pdx / pdist) * step;
+                    playerPos.z += (pdz / pdist) * step;
+                }
+
+                // AI Defender tracks ball & player
+                const aimX = ballPos.x * 0.7 + playerPos.x * 0.3;
+                const aimZ = Math.min(ballPos.z - 1.5, playerPos.z - 2);
+                const adx = aimX - aiPos.x;
+                const adz = aimZ - aiPos.z;
+                const adist = Math.hypot(adx, adz);
+                if (adist > 0.1) {
+                    const aStep = Math.min(adist, cfg.aiSpeed * dt * (1.4 + cfg.aiReact));
+                    aiPos.x += (adx / adist) * aStep;
+                    aiPos.z += (adz / adist) * aStep;
+                }
+
+                // Player-Ball push interaction
+                const bdx = ballPos.x - playerPos.x;
+                const bdz = ballPos.z - playerPos.z;
+                const bdist = Math.hypot(bdx, bdz);
+                if (bdist < 2.1 && bdist > 0.001) {
+                    ballPos.vx = (bdx / bdist) * 14;
+                    ballPos.vz = (bdz / bdist) * 14;
+                }
+
+                // AI Tackle on Ball / Player
+                const aiBallDist = Math.hypot(ballPos.x - aiPos.x, ballPos.z - aiPos.z);
+                if (aiBallDist < 2.0) {
+                    scores.ai += 3;
+                    document.getElementById('nf-score-ai').textContent = scores.ai;
+                    showBanner('SACKED! +3 BOT', '#ff007f');
+                    playSFX('hit');
+                    resetDrivePositions();
+                    return;
+                }
+
+                ballPos.x += ballPos.vx * dt;
+                ballPos.z += ballPos.vz * dt;
+                ballPos.vx *= 0.92;
+                ballPos.vz *= 0.92;
+
+                // Sideline bounds
+                if (ballPos.x < -FIELD_W / 2 + 1) { ballPos.x = -FIELD_W / 2 + 1; ballPos.vx *= -0.7; }
+                if (ballPos.x > FIELD_W / 2 - 1) { ballPos.x = FIELD_W / 2 - 1; ballPos.vx *= -0.7; }
+                if (ballPos.z > FIELD_L / 2 - 1) { ballPos.z = FIELD_L / 2 - 1; ballPos.vz *= -0.7; }
+
+                // Touchdown check!
+                if (ballPos.z <= -FIELD_L / 2 + 4.5) {
+                    scores.player += 7;
+                    document.getElementById('nf-score-player').textContent = scores.player;
+                    recordScore('football', scores.player * 10);
+                    showBanner('TOUCHDOWN! +7', coreHex);
+                    playSFX('win');
+                    resetDrivePositions();
                 }
             }
 
-            init3D();
-            onResize();
-            canvasWrap.addEventListener('pointermove', onPointerMove);
-            canvasWrap.addEventListener('pointerdown', onPointerMove);
-            canvasWrap.addEventListener('touchmove', onTouchMove, { passive: false });
-            window.addEventListener('resize', onResize);
-            window.addEventListener('keydown', onKey);
-            animId = requestAnimationFrame(animate);
+            function renderLoop(now) {
+                animId = requestAnimationFrame(renderLoop);
+                const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
+                lastTime = now;
+
+                updatePhysics(dt);
+
+                if (playerMesh) playerMesh.position.set(playerPos.x, 1.15, playerPos.z);
+                if (aiMesh) aiMesh.position.set(aiPos.x, 1.25, aiPos.z);
+                if (ballMesh) {
+                    ballMesh.position.set(ballPos.x, 0.85, ballPos.z);
+                    ballMesh.rotation.y += 0.08;
+                }
+                if (renderer && scene && camera) {
+                    renderer.render(scene, camera);
+                }
+            }
+
+            lastTime = performance.now();
+            renderLoop(lastTime);
 
             return {
                 cleanup() {
                     if (animId) cancelAnimationFrame(animId);
                     if (announceTimer) clearTimeout(announceTimer);
-                    canvasWrap.removeEventListener('pointermove', onPointerMove);
-                    canvasWrap.removeEventListener('pointerdown', onPointerMove);
-                    canvasWrap.removeEventListener('touchmove', onTouchMove);
-                    window.removeEventListener('resize', onResize);
-                    window.removeEventListener('keydown', onKey);
+                    window.removeEventListener('keydown', onKeyDown);
+                    if (rootEl) {
+                        rootEl.removeEventListener('pointermove', onPointerMove);
+                        rootEl.removeEventListener('pointerdown', onPointerMove);
+                    }
                     if (renderer) {
-                        renderer.dispose();
-                        if (renderer.domElement && renderer.domElement.parentNode) {
-                            renderer.domElement.parentNode.removeChild(renderer.domElement);
-                        }
+                        try { renderer.dispose(); } catch (e) {}
                     }
                 }
             };
         }
 
-        // --- 19. NEON TOWER DEFENSE ---
-        function createTowerIdleGame(canvas) {
-            const ctx = canvas.getContext('2d');
-            canvas.width = 560;
-            canvas.height = 400;
+        // --- 19. NEON TOWER DEFENSE (FULL BUILD & UPGRADE DECK) ---
+        function createTowerIdleGame(container) {
+            const TOWER_TYPES = {
+                laser: { name: 'Laser Turret', cost: 50, dmg: 14, cd: 22, range: 120, color: '#22d3ee', desc: 'Fast single-target beam' },
+                plasma: { name: 'Plasma Cannon', cost: 75, dmg: 32, cd: 44, range: 110, splash: 46, color: '#f43f5e', desc: 'Heavy AoE splash blast' },
+                frost: { name: 'Frost Spire', cost: 65, dmg: 9, cd: 28, range: 125, slow: 0.48, color: '#818cf8', desc: 'Chills & slows enemies by 48%' }
+            };
 
-            const PATH = [{ x: 0, y: 100 }, { x: 420, y: 100 }, { x: 420, y: 280 }, { x: 120, y: 280 }, { x: 120, y: 380 }];
-            const PADS = [{ x: 180, y: 50 }, { x: 320, y: 50 }, { x: 360, y: 190 }, { x: 240, y: 190 }, { x: 60, y: 230 }];
+            const PATH = [
+                { x: 0, y: 85 },
+                { x: 470, y: 85 },
+                { x: 470, y: 215 },
+                { x: 115, y: 215 },
+                { x: 115, y: 335 },
+                { x: 580, y: 335 }
+            ];
+            const PADS = [
+                { id: 0, x: 150, y: 40 },
+                { id: 1, x: 315, y: 40 },
+                { id: 2, x: 410, y: 150 },
+                { id: 3, x: 255, y: 150 },
+                { id: 4, x: 60, y: 165 },
+                { id: 5, x: 215, y: 275 },
+                { id: 6, x: 385, y: 275 }
+            ];
+
             let towers = [];
             let enemies = [];
-            let gold = 120;
-            let lives = 10;
+            let beams = [];
+            let floaters = [];
+            let gold = 140;
+            let lives = 12;
             let wave = 1;
             let spawnLeft = 6;
             let tickCount = 0;
             let alive = true;
+            let rafId = null;
 
-            function onClick(e) {
+            let selectedBuildType = 'laser';
+            let selectedTowerId = null;
+            let lastHudSnapshot = '';
+
+            container.innerHTML = `
+                <div class="w-full max-w-4xl flex flex-col gap-3">
+                    <!-- Top Status Strip -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0a0a18] border border-indigo-500/30 rounded-xl px-4 py-2 text-xs">
+                        <div class="flex items-center gap-3">
+                            <span class="font-extrabold text-cyan-300 font-display" id="ntd-wave">WAVE 1</span>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono font-extrabold" id="ntd-gold">⚡ 140 CR</span>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 font-mono font-extrabold" id="ntd-lives">♥ 12 HP</span>
+                        </div>
+                        <button type="button" id="ntd-next-wave-btn" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition-all">
+                            <i class="fa-solid fa-forward mr-1"></i>Call Next Wave (+15 CR)
+                        </button>
+                    </div>
+
+                    <!-- Battlefield Canvas -->
+                    <div class="w-full bg-[#070713] border border-cyan-500/30 rounded-2xl p-2 flex items-center justify-center shadow-xl">
+                        <canvas id="ntd-canvas" width="580" height="370" class="w-full max-w-[580px] h-auto block rounded-xl cursor-pointer"></canvas>
+                    </div>
+
+                    <!-- Bottom Deck: Build Turrets & Upgrade Selected Tower -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                        <!-- Build Selector -->
+                        <div class="bg-[#101024] border border-indigo-500/30 rounded-2xl p-3.5">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-300 font-display">
+                                    <i class="fa-solid fa-hammer mr-1"></i>1. Select Turret & Click "+" Pad
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2" id="ntd-build-deck"></div>
+                        </div>
+
+                        <!-- Selected Tower Upgrade Console -->
+                        <div class="bg-[#101024] border border-amber-500/30 rounded-2xl p-3.5" id="ntd-upgrade-deck"></div>
+                    </div>
+                </div>
+            `;
+
+            const canvas = document.getElementById('ntd-canvas');
+            const ctx = canvas.getContext('2d');
+
+            function getTowerStats(t) {
+                const base = TOWER_TYPES[t.type];
+                const dmg = Math.round(base.dmg * Math.pow(1.36, t.dmgLvl - 1) * (1 + (t.rank - 1) * 0.25));
+                const cd = Math.max(6, Math.round(base.cd * Math.pow(0.84, t.rateLvl - 1)));
+                const range = Math.round(base.range + (t.rangeLvl - 1) * 18 + (t.rank - 1) * 8);
+                return { dmg, cd, range };
+            }
+
+            function addFloater(x, y, text, color) {
+                floaters.push({ x, y, text, color, life: 36 });
+            }
+
+            function renderBuildDeck() {
+                const deck = document.getElementById('ntd-build-deck');
+                if (!deck) return;
+                deck.innerHTML = Object.entries(TOWER_TYPES).map(([key, cfg]) => {
+                    const isSel = selectedBuildType === key;
+                    const canAfford = gold >= cfg.cost;
+                    return `
+                        <button type="button" data-build="${key}" class="p-2.5 rounded-xl border text-left transition-all flex flex-col justify-between ${isSel ? 'bg-indigo-600/30 border-cyan-400 shadow-md' : 'bg-[#0a0a16] border-gray-800 hover:border-gray-600'}">
+                            <div class="flex items-center justify-between gap-1 mb-1">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${cfg.color}"></span>
+                                <span class="text-[11px] font-extrabold font-mono ${canAfford ? 'text-amber-300' : 'text-gray-500'}">⚡${cfg.cost}</span>
+                            </div>
+                            <div class="text-xs font-bold text-white leading-tight">${cfg.name.split(' ')[0]}</div>
+                            <div class="text-[10px] text-gray-400 mt-0.5 leading-tight">${cfg.desc}</div>
+                        </button>
+                    `;
+                }).join('');
+
+                deck.querySelectorAll('button[data-build]').forEach(btn => {
+                    btn.onclick = () => {
+                        selectedBuildType = btn.getAttribute('data-build');
+                        playSFX('click');
+                        renderBuildDeck();
+                    };
+                });
+            }
+
+            function renderUpgradeDeck() {
+                const deck = document.getElementById('ntd-upgrade-deck');
+                if (!deck) return;
+
+                const tower = towers.find(t => t.padId === selectedTowerId);
+                if (!tower) {
+                    deck.innerHTML = `
+                        <div class="h-full flex flex-col items-center justify-center text-center py-3">
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300 font-display mb-1">
+                                <i class="fa-solid fa-wrench mr-1"></i>2. Tower Upgrade Bay
+                            </div>
+                            <p class="text-xs text-gray-400">Click any deployed turret on the map to upgrade its Damage, Fire Rate, Range, or Rank.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const base = TOWER_TYPES[tower.type];
+                const stats = getTowerStats(tower);
+                const upgrades = [
+                    { key: 'dmgLvl', label: 'Damage', val: `${stats.dmg} DMG`, lvl: tower.dmgLvl, max: 6, cost: tower.dmgCost },
+                    { key: 'rateLvl', label: 'Fire Rate', val: `${(60 / stats.cd).toFixed(1)}/s`, lvl: tower.rateLvl, max: 6, cost: tower.rateCost },
+                    { key: 'rangeLvl', label: 'Range', val: `${stats.range}m`, lvl: tower.rangeLvl, max: 5, cost: tower.rangeCost },
+                    { key: 'rank', label: 'Overcharge', val: `Rank ${tower.rank}`, lvl: tower.rank, max: 5, cost: tower.rankCost }
+                ];
+                const sellRefund = Math.round(tower.invested * 0.7);
+
+                deck.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full" style="background:${base.color}"></span>
+                            <span class="text-xs font-extrabold text-white font-display">${base.name} (Rk.${tower.rank})</span>
+                        </div>
+                        <button type="button" id="ntd-sell-btn" class="px-2 py-0.5 rounded-md bg-rose-500/20 hover:bg-rose-600 text-rose-300 hover:text-white text-[10px] font-bold transition-colors">
+                            Sell (+⚡${sellRefund})
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        ${upgrades.map(u => {
+                            const isMax = u.lvl >= u.max;
+                            const canBuy = !isMax && gold >= u.cost;
+                            return `
+                                <button type="button" data-ntd-upg="${u.key}" class="p-2 rounded-xl border text-left transition-all ${canBuy ? 'bg-[#171734] hover:bg-indigo-600/30 border-amber-400/50 cursor-pointer' : 'bg-[#0a0a16] border-gray-800 opacity-60 cursor-not-allowed'}">
+                                    <div class="flex items-center justify-between text-[11px]">
+                                        <span class="font-bold text-white">${u.label}</span>
+                                        <span class="font-mono text-gray-400">Lv.${u.lvl}/${u.max}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-[10px] mt-0.5">
+                                        <span class="text-cyan-300 font-semibold">${u.val}</span>
+                                        <span class="font-mono font-extrabold ${isMax ? 'text-emerald-400' : canBuy ? 'text-amber-300' : 'text-gray-500'}">
+                                            ${isMax ? 'MAX' : `⚡${u.cost}`}
+                                        </span>
+                                    </div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+
+                const sellBtn = document.getElementById('ntd-sell-btn');
+                if (sellBtn) {
+                    sellBtn.onclick = () => {
+                        if (!alive || state.paused) return;
+                        gold += sellRefund;
+                        addFloater(tower.x, tower.y - 10, `+${sellRefund} CR`, '#fbbf24');
+                        towers = towers.filter(t => t.padId !== tower.padId);
+                        selectedTowerId = null;
+                        playSFX('click');
+                        syncAllPanels();
+                    };
+                }
+
+                deck.querySelectorAll('button[data-ntd-upg]').forEach(btn => {
+                    btn.onclick = () => {
+                        if (!alive || state.paused) return;
+                        const k = btn.getAttribute('data-ntd-upg');
+                        const costMap = { dmgLvl: 'dmgCost', rateLvl: 'rateCost', rangeLvl: 'rangeCost', rank: 'rankCost' };
+                        const maxMap = { dmgLvl: 6, rateLvl: 6, rangeLvl: 5, rank: 5 };
+                        const costField = costMap[k];
+                        if (tower[k] >= maxMap[k] || gold < tower[costField]) return;
+
+                        const spent = tower[costField];
+                        gold -= spent;
+                        tower.invested += spent;
+                        tower[k]++;
+                        tower[costField] = Math.round(tower[costField] * 1.48);
+                        addFloater(tower.x, tower.y - 12, 'UPGRADED!', '#34d399');
+                        playSFX('win');
+                        syncAllPanels();
+                    };
+                });
+            }
+
+            function syncAllPanels() {
+                const waveEl = document.getElementById('ntd-wave');
+                const goldEl = document.getElementById('ntd-gold');
+                const livesEl = document.getElementById('ntd-lives');
+                if (waveEl) waveEl.textContent = `WAVE ${wave}`;
+                if (goldEl) goldEl.textContent = `⚡ ${gold} CR`;
+                if (livesEl) livesEl.textContent = `♥ ${lives} HP`;
+                renderBuildDeck();
+                renderUpgradeDeck();
+            }
+
+            document.getElementById('ntd-next-wave-btn').onclick = () => {
+                if (!alive || state.paused) return;
+                wave++;
+                spawnLeft += 5 + wave * 2;
+                gold += 15;
+                addFloater(80, 50, '+15 CR EARLY WAVE', '#34d399');
+                recordScore('toweridle', wave);
+                playSFX('score');
+                syncAllPanels();
+            };
+
+            function onCanvasClick(e) {
                 if (!alive || state.paused) return;
                 const rect = canvas.getBoundingClientRect();
                 const mx = ((e.clientX - rect.left) / rect.width) * canvas.width;
                 const my = ((e.clientY - rect.top) / rect.height) * canvas.height;
 
                 for (const pad of PADS) {
-                    if (Math.hypot(mx - pad.x, my - pad.y) < 24) {
-                        const existing = towers.find(t => t.x === pad.x && t.y === pad.y);
-                        if (!existing && gold >= 50) {
-                            gold -= 50;
-                            towers.push({ x: pad.x, y: pad.y, lvl: 1, cd: 0 });
-                            playSFX('score');
-                        } else if (existing && existing.lvl < 5 && gold >= 40) {
-                            gold -= 40;
-                            existing.lvl++;
-                            playSFX('win');
+                    if (Math.hypot(mx - pad.x, my - pad.y) <= 22) {
+                        const existing = towers.find(t => t.padId === pad.id);
+                        if (existing) {
+                            selectedTowerId = existing.padId;
+                            playSFX('click');
+                            syncAllPanels();
+                        } else {
+                            const cfg = TOWER_TYPES[selectedBuildType];
+                            if (gold >= cfg.cost) {
+                                gold -= cfg.cost;
+                                const newTower = {
+                                    padId: pad.id,
+                                    x: pad.x,
+                                    y: pad.y,
+                                    type: selectedBuildType,
+                                    dmgLvl: 1,
+                                    rateLvl: 1,
+                                    rangeLvl: 1,
+                                    rank: 1,
+                                    dmgCost: 35,
+                                    rateCost: 40,
+                                    rangeCost: 30,
+                                    rankCost: 65,
+                                    invested: cfg.cost,
+                                    cd: 0
+                                };
+                                towers.push(newTower);
+                                selectedTowerId = pad.id;
+                                addFloater(pad.x, pad.y - 12, `-${cfg.cost} CR`, '#f87171');
+                                playSFX('score');
+                                syncAllPanels();
+                            } else {
+                                addFloater(pad.x, pad.y - 12, 'NEED CREDITS', '#f43f5e');
+                                playSFX('hit');
+                            }
                         }
+                        return;
                     }
                 }
             }
-            canvas.addEventListener('pointerdown', onClick);
+            canvas.addEventListener('pointerdown', onCanvasClick);
 
-            function loop() {
-                state.animFrameId = requestAnimationFrame(loop);
+            function update() {
                 if (!alive || state.paused) return;
 
                 tickCount++;
-                if (spawnLeft > 0 && tickCount % 45 === 0) {
-                    enemies.push({ x: PATH[0].x, y: PATH[0].y, wp: 1, hp: 30 + wave * 18, speed: 1.4 + wave * 0.1 });
+                if (spawnLeft > 0 && tickCount % Math.max(22, 46 - wave * 2) === 0) {
+                    const maxHp = Math.round((34 + wave * 18) * Math.pow(1.12, wave - 1));
+                    enemies.push({
+                        x: PATH[0].x,
+                        y: PATH[0].y,
+                        wp: 1,
+                        hp: maxHp,
+                        maxHp,
+                        baseSpeed: Math.min(2.6, 1.25 + wave * 0.08),
+                        slowTimer: 0
+                    });
                     spawnLeft--;
                 }
 
                 enemies.forEach(en => {
                     const target = PATH[en.wp];
                     if (!target) return;
-                    const dx = target.x - en.x, dy = target.y - en.y;
+                    if (en.slowTimer > 0) en.slowTimer--;
+                    const spd = en.slowTimer > 0 ? en.baseSpeed * 0.52 : en.baseSpeed;
+                    const dx = target.x - en.x;
+                    const dy = target.y - en.y;
                     const dist = Math.hypot(dx, dy);
                     if (dist < 4) {
                         en.wp++;
                         if (en.wp >= PATH.length) {
                             en.hp = 0;
                             lives--;
+                            playSFX('hit');
                         }
                     } else {
-                        en.x += (dx / dist) * en.speed;
-                        en.y += (dy / dist) * en.speed;
+                        en.x += (dx / dist) * spd;
+                        en.y += (dy / dist) * spd;
                     }
                 });
 
                 towers.forEach(t => {
-                    if (t.cd > 0) { t.cd--; return; }
-                    const target = enemies.find(en => en.hp > 0 && Math.hypot(en.x - t.x, en.y - t.y) < 125);
+                    if (t.cd > 0) {
+                        t.cd--;
+                        return;
+                    }
+                    const base = TOWER_TYPES[t.type];
+                    const stats = getTowerStats(t);
+                    const target = enemies.find(en => en.hp > 0 && Math.hypot(en.x - t.x, en.y - t.y) <= stats.range);
                     if (target) {
-                        target.hp -= 12 * t.lvl;
-                        t.cd = Math.max(8, 26 - t.lvl * 3);
-                        if (target.hp <= 0) {
-                            gold += 15;
-                            recordScore('toweridle', wave);
+                        t.cd = stats.cd;
+                        beams.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: base.color, life: 8 });
+
+                        if (t.type === 'plasma') {
+                            enemies.forEach(other => {
+                                if (other.hp > 0 && Math.hypot(other.x - target.x, other.y - target.y) <= base.splash) {
+                                    other.hp -= stats.dmg;
+                                    if (other.hp <= 0) {
+                                        const bounty = 12 + Math.floor(wave * 1.5);
+                                        gold += bounty;
+                                        addFloater(other.x, other.y - 8, `+${bounty}`, '#fbbf24');
+                                    }
+                                }
+                            });
+                        } else {
+                            target.hp -= stats.dmg;
+                            if (t.type === 'frost') {
+                                target.slowTimer = 75;
+                            }
+                            if (target.hp <= 0) {
+                                const bounty = 12 + Math.floor(wave * 1.5);
+                                gold += bounty;
+                                addFloater(target.x, target.y - 8, `+${bounty}`, '#fbbf24');
+                            }
                         }
                     }
                 });
 
                 enemies = enemies.filter(en => en.hp > 0);
+                beams.forEach(b => b.life--);
+                beams = beams.filter(b => b.life > 0);
+                floaters.forEach(f => { f.y -= 0.5; f.life--; });
+                floaters = floaters.filter(f => f.life > 0);
+
                 if (spawnLeft === 0 && enemies.length === 0) {
                     wave++;
                     spawnLeft = 5 + wave * 2;
-                    gold += 30;
+                    const waveBonus = 25 + wave * 3;
+                    gold += waveBonus;
+                    addFloater(canvas.width / 2, 42, `WAVE CLEAR +${waveBonus} CR`, '#34d399');
                     recordScore('toweridle', wave);
                     playSFX('score');
                 }
 
                 if (lives <= 0) {
+                    lives = 0;
                     alive = false;
-                    playSFX('hit');
+                    syncAllPanels();
                     triggerGameOver('CORE BREACHED!', `Survived until Wave ${wave}!`);
                     return;
                 }
 
-                ctx.fillStyle = '#080814';
+                const snap = `${wave}|${gold}|${lives}|${selectedTowerId}`;
+                if (snap !== lastHudSnapshot) {
+                    lastHudSnapshot = snap;
+                    syncAllPanels();
+                }
+            }
+
+            function draw() {
+                ctx.fillStyle = '#070713';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+                // Neon Enemy Track
                 ctx.strokeStyle = '#1e293b';
-                ctx.lineWidth = 24;
+                ctx.lineWidth = 26;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
                 ctx.beginPath();
-                PATH.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+                PATH.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
                 ctx.stroke();
 
-                PADS.forEach(pad => {
-                    const t = towers.find(x => x.x === pad.x && x.y === pad.y);
-                    ctx.fillStyle = t ? '#10b981' : '#334155';
+                ctx.strokeStyle = 'rgba(34, 211, 238, 0.22)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                PATH.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+                ctx.stroke();
+
+                // Selected Tower Range Circle
+                const selTower = towers.find(t => t.padId === selectedTowerId);
+                if (selTower) {
+                    const stats = getTowerStats(selTower);
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.06)';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([5, 5]);
                     ctx.beginPath();
-                    ctx.arc(pad.x, pad.y, 16, 0, Math.PI * 2);
+                    ctx.arc(selTower.x, selTower.y, stats.range, 0, Math.PI * 2);
                     ctx.fill();
-                    ctx.fillStyle = '#fff';
-                    ctx.font = 'bold 11px sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(t ? `L${t.lvl}` : '+', pad.x, pad.y + 4);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Turret Pads & Deployed Towers
+                PADS.forEach(pad => {
+                    const t = towers.find(x => x.padId === pad.id);
+                    const isSel = t && t.padId === selectedTowerId;
+
+                    if (t) {
+                        const base = TOWER_TYPES[t.type];
+                        ctx.fillStyle = base.color;
+                        ctx.beginPath();
+                        ctx.arc(pad.x, pad.y, 16, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        if (isSel) {
+                            ctx.strokeStyle = '#fbbf24';
+                            ctx.lineWidth = 3;
+                            ctx.beginPath();
+                            ctx.arc(pad.x, pad.y, 20, 0, Math.PI * 2);
+                            ctx.stroke();
+                        }
+
+                        ctx.fillStyle = '#050811';
+                        ctx.font = 'bold 11px Orbitron, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`R${t.rank}`, pad.x, pad.y + 4);
+                    } else {
+                        ctx.fillStyle = '#1e293b';
+                        ctx.strokeStyle = '#475569';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.arc(pad.x, pad.y, 15, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#94a3b8';
+                        ctx.font = 'bold 14px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('+', pad.x, pad.y + 5);
+                    }
                 });
 
-                ctx.fillStyle = '#f43f5e';
+                // Turret Laser / Plasma / Frost Beams
+                beams.forEach(b => {
+                    ctx.save();
+                    ctx.strokeStyle = b.color;
+                    ctx.shadowColor = b.color;
+                    ctx.shadowBlur = 10;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(b.x1, b.y1);
+                    ctx.lineTo(b.x2, b.y2);
+                    ctx.stroke();
+                    ctx.restore();
+                });
+
+                // Enemies + Mini Health Bars
                 enemies.forEach(en => {
+                    ctx.fillStyle = en.slowTimer > 0 ? '#60a5fa' : '#f43f5e';
                     ctx.beginPath();
                     ctx.arc(en.x, en.y, 9, 0, Math.PI * 2);
                     ctx.fill();
+
+                    const bw = 20;
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(en.x - bw / 2, en.y - 15, bw, 3);
+                    ctx.fillStyle = '#10b981';
+                    ctx.fillRect(en.x - bw / 2, en.y - 15, bw * Math.max(0, en.hp / en.maxHp), 3);
                 });
 
-                ctx.fillStyle = '#38bdf8';
-                ctx.font = 'bold 13px sans-serif';
-                ctx.textAlign = 'left';
-                ctx.fillText(`Wave: ${wave}  |  Credits: $${gold}  |  Core HP: ${lives}`, 14, 24);
+                // Floating Combat & Credit Text
+                floaters.forEach(f => {
+                    ctx.globalAlpha = Math.max(0, f.life / 36);
+                    ctx.fillStyle = f.color;
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(f.text, f.x, f.y);
+                });
+                ctx.globalAlpha = 1;
             }
+
+            function loop() {
+                rafId = requestAnimationFrame(loop);
+                update();
+                draw();
+            }
+
+            syncAllPanels();
             loop();
 
-            return { cleanup() { canvas.removeEventListener('pointerdown', onClick); } };
+            return {
+                cleanup() {
+                    if (rafId) cancelAnimationFrame(rafId);
+                    canvas.removeEventListener('pointerdown', onCanvasClick);
+                }
+            };
         }
 
         // --- 20. CYBER BASTION (CENTRAL TOWER IDLE LASER DEFENSE) ---
