@@ -1,111 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 340" width="400" height="340">
-  <defs>
-    
-    <linearGradient id="neonMain" x1="15%" y1="90%" x2="85%" y2="15%">
-      <stop offset="0%" stop-color="#3491f8" />
-      <stop offset="45%" stop-color="#7c52e8" />
-      <stop offset="100%" stop-color="#2bebf8" />
-    </linearGradient>
+import cv2
+import numpy as np
 
-    
-    <linearGradient id="neonPurpleArc" x1="0%" y1="50%" x2="100%" y2="50%">
-      <stop offset="0%" stop-color="#5d42c8" />
-      <stop offset="50%" stop-color="#8b5cf6" />
-      <stop offset="100%" stop-color="#38bdf8" />
-    </linearGradient>
-
-    
-    <linearGradient id="monogramGrad" x1="10%" y1="80%" x2="90%" y2="20%">
-      <stop offset="0%" stop-color="#3491f8" />
-      <stop offset="42%" stop-color="#6b5ce7" />
-      <stop offset="72%" stop-color="#36b3f5" />
-      <stop offset="100%" stop-color="#2bebf8" />
-    </linearGradient>
-
-    
-    <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="6" result="blur1" />
-      <feGaussianBlur stdDeviation="14" result="blur2" />
-      <feMerge>
-        <feMergeNode in="blur2" />
-        <feMergeNode in="blur1" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    </filter>
-  </defs>
-
-  
-  <rect width="400" height="340" fill="#1b1c20" />
-
-  <g filter="url(#neonGlow)">
-    
-    <g fill="none" stroke="url(#neonMain)" stroke-width="6" stroke-linecap="butt">
-      
-      <path d="M 67 214 A 138 138 0 0 1 62 178" />
-      <path d="M 62 168 A 138 138 0 0 1 68 135" />
-      <path d="M 72 125 A 138 138 0 0 1 88 96" />
-      <path d="M 95 88 A 138 138 0 0 1 120 65" />
-      <path d="M 129 59 A 138 138 0 0 1 159 46" />
-      <path d="M 169 43 A 138 138 0 0 1 193 40" />
-      
-      <line x1="200" y1="30" x2="200" y2="48" stroke="#2bebf8" stroke-width="6" />
-      <path d="M 207 40 A 138 138 0 0 1 231 43" />
-      <path d="M 241 46 A 138 138 0 0 1 271 59" />
-      <path d="M 280 65 A 138 138 0 0 1 305 88" />
-      <path d="M 312 96 A 138 138 0 0 1 328 125" />
-      <path d="M 332 135 A 138 138 0 0 1 338 168" />
-      <path d="M 338 178 A 138 138 0 0 1 333 214" />
-    </g>
-
-    
-    <path d="M 88 228 A 118 118 0 1 1 312 228" fill="none" stroke="url(#neonMain)" stroke-width="5.5" stroke-linecap="round" />
-
-    
-    <path d="M 103 200 A 100 100 0 0 1 297 200" fill="none" stroke="url(#neonPurpleArc)" stroke-width="5" stroke-linecap="round" />
-
-    
-    <g fill="none" stroke="url(#monogramGrad)" stroke-width="4.5" stroke-linejoin="miter" stroke-miterlimit="10">
-      
-      <path d="
-        M 105 268
-        L 124 235
-        L 142 235
-        L 142 128
-        L 168 128
-        L 206 196
-        L 244 128
-        L 268 128
-        L 322 252
-        L 308 268
-        L 285 268
-        L 272 242
-        L 216 242
-        L 203 268
-        L 165 198
-        L 165 268
-        Z
-      " />
-
-      
-      <path d="
-        M 122 252
-        L 153 252
-        L 153 145
-        L 160 145
-        L 206 226
-        L 285 226
-        L 246 144
-      " />
-
-      
-      <path d="
-        M 256 128
-        L 308 252
-        L 294 252
-      " />
-
-      
-      <polygon points="244,174 224,212 264,212" />
-    </g>
-  </g>
-</svg>
+# Load the original uploaded image
+img = cv2.imread('input_file_0.png')
+if img is None:
+    import os
+    print("Files:", os.listdir('.'))
+else:
+    h, w, _ = img.shape
+    # Crop just the emblem area cleanly without the "NEXUS ARCADE" text
+    # From earlier analysis: emblem y is 137 to 437, x is 510 to 898.
+    # Let's add comfortable padding around the emblem while staying well above y=469 (where text begins)
+    # y: 115 to 455 (height 340), x: 504 to 904 (width 400)
+    cropped = img[115:455, 504:904]
+    cv2.imwrite('nexus-emblem.png', cropped)
+    print("Saved cropped PNG successfully:", cropped.shape)
