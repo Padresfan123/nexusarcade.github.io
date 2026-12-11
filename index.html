@@ -460,9 +460,9 @@
 
             <!-- Global Action Controls -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <button onclick="openInputModePage()" id="inputModeSwitchBtn" class="flex items-center gap-1.5 bg-[#16162e] border border-emerald-500/40 hover:border-emerald-400 text-emerald-300 hover:text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl transition-all" title="Return to How Are You Playing? page to switch controls">
-                    <i class="fa-solid fa-computer-mouse" id="inputModeIcon"></i>
-                    <span class="hidden md:inline" id="inputModeLabel">Cursor Mode</span>
+                <button onclick="openInputModePage()" id="changeDeviceBtn" class="flex items-center gap-1.5 bg-[#16162e] border border-emerald-500/40 hover:border-emerald-400 text-emerald-300 hover:text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl transition-all" title="Change Device">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Change Device</span>
                 </button>
                 <button onclick="openAnnouncementsPage()" id="navAnnouncementsBtn" class="relative flex items-center justify-center bg-[#16162e] border border-amber-500/40 hover:border-amber-400 text-amber-300 hover:text-white text-sm font-semibold px-3 sm:px-7 py-2 rounded-xl transition-all" title="View Announcements Page">
                     <i class="fa-solid fa-bullhorn text-amber-400 sm:absolute sm:left-3"></i>
@@ -2272,10 +2272,6 @@
         function applyInputModeUI() {
             const isTouch = state.inputMode === 'touch';
             document.body.classList.toggle('touch-mode', isTouch);
-            const icon = document.getElementById('inputModeIcon');
-            const label = document.getElementById('inputModeLabel');
-            if (icon) icon.className = isTouch ? 'fa-solid fa-hand-pointer text-cyan-400' : 'fa-solid fa-computer-mouse';
-            if (label) label.textContent = isTouch ? 'Touchscreen' : 'Cursor Mode';
 
             const mobControls = document.getElementById('mobileControls');
             if (mobControls) {
