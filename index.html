@@ -709,12 +709,18 @@
     <!-- Dedicated Full-Page Updates & Patch Notes View -->
     <section id="updatesPageView" class="hidden w-full px-4 sm:px-8 lg:px-12 py-8 flex-grow">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-            <button type="button" onclick="closeUpdatesPage()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#16162e] hover:bg-indigo-600 border border-indigo-500/30 text-gray-200 hover:text-white text-xs sm:text-sm font-bold transition-all">
-                <i class="fa-solid fa-arrow-left text-cyan-400"></i>
-                <span>Back to Arcade</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-3">
+                <button type="button" onclick="closeUpdatesPage()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#16162e] hover:bg-indigo-600 border border-indigo-500/30 text-gray-200 hover:text-white text-xs sm:text-sm font-bold transition-all">
+                    <i class="fa-solid fa-arrow-left text-cyan-400"></i>
+                    <span>Back to Arcade</span>
+                </button>
+                <button type="button" id="togglePastUpdatesBtn" onclick="togglePastUpdatesView()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#16162e] hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-300 hover:text-white text-xs sm:text-sm font-bold transition-all">
+                    <i class="fa-solid fa-clock-rotate-left text-cyan-400"></i>
+                    <span id="togglePastUpdatesLabel">Past Updates</span>
+                </button>
+            </div>
             <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                <i class="fa-solid fa-calendar-day mr-1.5"></i>December 11, 2026 • Latest Release Log
+                <i class="fa-solid fa-calendar-day mr-1.5"></i>December 12, 2026 • Latest Release Log
             </span>
         </div>
 
@@ -725,9 +731,9 @@
                     <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-cyan-400 mb-2">
                         <i class="fa-solid fa-sparkles"></i> NEXUS ARCADE CHANGELOG
                     </div>
-                    <h2 class="text-2xl sm:text-4xl font-extrabold text-white font-display mb-2">December 11, 2026 Updates</h2>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-white font-display mb-2">December 12, 2026 Updates</h2>
                     <p class="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed">
-                        Today's Patch v2.9 brings a Google Doodle-inspired Neon Snake overhaul with smooth grid interpolation and crunch particles, full Chess.com board and piece customization themes, and refined touchscreen swipe responsiveness across the arcade.
+                        Today's Patch v3.0 introduces a custom Spade icon emblem for Euchre, upgraded Chess Hard-mode AI with quiescence search and a strict 30-second move watchdog, plus new resign and classic opening variations.
                     </p>
                 </div>
                 <div class="grid grid-cols-3 gap-2.5 shrink-0 text-center">
@@ -736,7 +742,7 @@
                         <div class="text-[10px] uppercase text-gray-400 font-bold">Curated Games</div>
                     </div>
                     <div class="bg-black/40 border border-white/10 rounded-2xl px-3.5 py-2.5">
-                        <div class="text-lg sm:text-xl font-black text-emerald-400">v2.9</div>
+                        <div class="text-lg sm:text-xl font-black text-emerald-400">v3.0</div>
                         <div class="text-[10px] uppercase text-gray-400 font-bold">Current Build</div>
                     </div>
                     <div class="bg-black/40 border border-white/10 rounded-2xl px-3.5 py-2.5">
@@ -747,11 +753,11 @@
             </div>
         </div>
 
-        <!-- Today's Release: December 11, 2026 (Past updates are excluded from rendering) -->
+        <!-- Updates Feed Section -->
         <div class="mb-10">
             <div class="flex items-center gap-2 mb-4">
                 <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
-                <h3 class="text-sm font-extrabold uppercase tracking-widest text-cyan-300">December 11, 2026 — Patch v2.9 (Today)</h3>
+                <h3 id="updatesFeedHeading" class="text-sm font-extrabold uppercase tracking-widest text-cyan-300">December 12, 2026 — Patch v3.0 (Today)</h3>
             </div>
             <div id="updatesFeedContainer" class="space-y-4"></div>
         </div>
@@ -989,13 +995,16 @@
 
     <!-- Directions Modal -->
     <div id="directionsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-[#121226] border border-indigo-500/30 rounded-2xl max-w-md w-full p-6 shadow-2xl">
-            <div class="flex items-center justify-between mb-3">
-                <h3 id="dirModalTitle" class="text-lg font-bold text-white font-display">How to Play</h3>
-                <button onclick="closeDirectionsModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        <div class="bg-[#121226] border border-indigo-500/30 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-gray-800 pb-3 mb-4 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-book-open text-amber-400"></i>
+                    <h3 id="dirModalTitle" class="text-lg sm:text-xl font-extrabold text-white font-display">Full Game Rules</h3>
+                </div>
+                <button onclick="closeDirectionsModal()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-rose-600/30 text-gray-400 hover:text-white flex items-center justify-center transition-colors"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <p id="dirModalBody" class="text-sm text-gray-300 leading-relaxed mb-5"></p>
-            <button onclick="closeDirectionsModal()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">Got It</button>
+            <div id="dirModalBody" class="overflow-y-auto custom-scrollbar pr-1 text-sm text-gray-300 leading-relaxed mb-5 space-y-3"></div>
+            <button onclick="closeDirectionsModal()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shrink-0">Got It</button>
         </div>
     </div>
 
@@ -1146,23 +1155,23 @@
             },
             {
                 id: 'backgammon',
-                title: 'Backgammon',
+                title: 'Cyber Backgammon',
                 subtitle: 'Roll Dice & Advance Checkers',
                 category: 'board',
                 type: 'dom',
                 icon: 'fa-dice',
                 color: 'from-amber-500 to-orange-600',
-                desc: 'Roll the dice and race all 15 checkers around the board to bear them off before the bot.'
+                desc: 'Race all 15 checkers across 12 cyber points and bear them off the board before the bot.'
             },
             {
                 id: 'euchre',
                 title: 'Euchre',
-                subtitle: 'Two-Round Bidding & Trick-Taking',
+                subtitle: 'Two-Round Bidding • Trump & Bowers',
                 category: 'cards',
                 type: 'dom',
                 icon: 'fa-spade',
-                color: 'from-emerald-500 to-green-700',
-                desc: 'Classic Midwest 4-player trick-taking card game with Bowers, trump calling, and 10-point matches.'
+                color: 'from-emerald-500 to-teal-700',
+                desc: 'Classic 4-player partnership trick-taking card game with two-round bidding and Going Alone.'
             },
             {
                 id: 'hearts',
@@ -1172,32 +1181,84 @@
                 type: 'dom',
                 icon: 'fa-heart',
                 color: 'from-rose-500 to-pink-700',
-                desc: 'Dodge penalty Hearts and the dreaded Queen of Spades across a 13-trick neon card table.'
+                desc: 'Dodge penalty Hearts and the dreaded Queen of Spades—or capture them all to Shoot the Moon!'
             },
             {
                 id: 'toweridle',
                 title: 'Neon Tower Defense',
-                subtitle: 'Click Pads to Build & Upgrade Turrets',
+                subtitle: 'Deploy & Upgrade Laser Turrets',
                 category: 'cards',
                 type: 'dom',
                 icon: 'fa-shield-halved',
-                color: 'from-teal-500 to-emerald-600',
-                desc: 'Deploy Laser, Plasma, and Frost turrets along the grid path to stop escalating enemy waves.'
+                color: 'from-teal-500 to-emerald-700',
+                desc: 'Build and upgrade Laser, Plasma, and Frost turrets along the grid path to stop enemy waves.'
             },
             {
                 id: 'bastion',
                 title: 'Cyber Bastion',
-                subtitle: '360° Central Laser Defense',
-                category: 'cards',
+                subtitle: 'Auto-Laser + Click/Tap Assist',
+                category: 'arcade',
                 type: 'dom',
                 icon: 'fa-bullseye',
-                color: 'from-purple-500 to-fuchsia-600',
-                desc: 'Defend your central core from 360° waves with auto-lasers, manual strikes, and real-time upgrades.'
+                color: 'from-purple-500 to-fuchsia-700',
+                desc: 'Defend your central laser bastion against 360-degree enemy swarms and upgrade shields & firepower.'
             }
         ];
 
-        const TODAY_UPDATE_DATE = '2026-12-11';
+        const TODAY_UPDATE_DATE = '2026-12-12';
         const UPDATE_CHANGELOG_ENTRIES = [
+            {
+                date: '2026-12-12',
+                title: 'Chess Hard Bot Upgrade, Quiescence Search & Opening Book',
+                category: 'Board Games',
+                borderClass: 'border-indigo-500/30',
+                iconBgClass: 'bg-indigo-500/15 border-indigo-500/30 text-indigo-400',
+                badgeClass: 'bg-indigo-500/20 text-indigo-300',
+                icon: 'fa-chess-knight',
+                desc: 'Hard mode now evaluates bishop pairs, center control, and capture extensions with a 30-second move watchdog, varied classical openings, and a new Resign match button.',
+                actionLabel: 'Play Chess',
+                actionBtnClass: 'bg-indigo-600 hover:bg-indigo-500',
+                gameId: 'chess'
+            },
+            {
+                date: '2026-12-12',
+                title: 'Custom Euchre Spade Emblem & Crisp Card Table Polish',
+                category: 'Cards & Strategy',
+                borderClass: 'border-emerald-500/30',
+                iconBgClass: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
+                badgeClass: 'bg-emerald-500/20 text-emerald-300',
+                icon: 'fa-spade',
+                desc: 'Added a dedicated high-contrast Spade SVG emblem across Euchre game cards, spotlight banners, and match headers for sharp rendering on all screens.',
+                actionLabel: 'Play Euchre',
+                actionBtnClass: 'bg-emerald-600 hover:bg-emerald-500',
+                gameId: 'euchre'
+            },
+            {
+                date: '2026-12-12',
+                title: 'Streamlined Arcade Spotlight & Faster Game Switching',
+                category: 'UI & Performance',
+                borderClass: 'border-cyan-500/30',
+                iconBgClass: 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400',
+                badgeClass: 'bg-cyan-500/20 text-cyan-300',
+                icon: 'fa-bolt',
+                desc: 'Refined the featured spotlight selector, cleaned up navigation timers, and improved instant transitions between arcade cabinets and full-page views.',
+                actionLabel: 'Play Cyber Stacker',
+                actionBtnClass: 'bg-cyan-600 hover:bg-cyan-500',
+                gameId: 'stacker'
+            },
+            {
+                date: '2026-12-12',
+                title: 'Touchscreen & Keyboard Mode Calibration Polish',
+                category: 'Controls',
+                borderClass: 'border-amber-500/30',
+                iconBgClass: 'bg-amber-500/15 border-amber-500/30 text-amber-400',
+                badgeClass: 'bg-amber-500/20 text-amber-300',
+                icon: 'fa-sliders',
+                desc: 'Enhanced responsive D-Pad controls, swipe detection on canvas cabinets, and quick device switching directly from the top navigation bar.',
+                actionLabel: 'Play Neon Snake',
+                actionBtnClass: 'bg-amber-600 hover:bg-amber-500',
+                gameId: 'snake'
+            },
             {
                 date: '2026-12-11',
                 title: 'Neon Snake Visual & Gameplay Overhaul',
@@ -1305,26 +1366,342 @@
         ];
 
         const GAME_DIRECTIONS = {
-            stacker: 'Press Space, Down Arrow, or Click/Tap to drop the moving neon block onto the tower. Line it up within 5 pixels for a Perfect +2 bonus!',
-            snake: 'Use Arrow Keys, WASD, or swipe on the board to steer the blue snake toward apples without hitting the walls or your own tail.',
-            invaders: 'Move left and right with Arrow Keys or A/D and press Space to fire plasma bolts at descending alien waves. Reach 5,000 points for Rapid Fire!',
-            flappy: 'Press Space, Up Arrow, W, or Click/Tap to thrust your cyber drone upward and weave cleanly through the glowing gaps.',
-            breakout: 'Move the paddle using Left/Right Arrow keys, A/D, your mouse, or touch drag to bounce the energy orb and clear every neon brick.',
-            pong: 'Use Up/Down Arrow keys or W/S to control the left paddle. Outscore the adaptive AI bot to 7 points to win.',
-            football: 'Move your cursor or drag your finger across the 3D field to push the football past defenders into the top End Zone. Press C to cycle field themes.',
-            '2048': 'Use Arrow Keys, WASD, or swipe/tap directional controls to slide tiles across the 4x4 grid. Matching numbers merge into higher powers up to 2048!',
-            wordguess: 'Guess the secret 5-letter word in 6 tries. Green means right letter and spot, Yellow means in the word elsewhere, Gray means not in the word.',
-            numguess: 'Crack the secret 4-digit vault PIN (0–9) in 8 guesses. Green means exact digit and position, Amber means right digit in a different slot.',
-            minesweeper: 'Dig safe tiles on the 9x9 grid while flagging all 10 hidden plasma mines. Numbers show how many mines touch that square.',
-            tetris: 'Use Left/Right Arrows to shift, Up Arrow to rotate, Down Arrow to soft-drop, and Space to hard-drop blocks and clear lines.',
-            chess: 'Click any white piece to view its legal moves, then click a highlighted square to move. Supports castling, en passant, promotion, and 3 bot tiers.',
-            checkers: 'Click a cyan piece and move diagonally forward. Capturing jumps are mandatory, and reaching the far row crowns a King.',
-            backgammon: 'Click Roll Dice, then select a cyan checker and a highlighted destination point to race all 15 checkers around and bear them off first.',
-            euchre: 'Bid in Round 1 on the turned-up kitty card or name trump in Round 2. Follow the led suit when possible; Right and Left Bowers are top trumps. First team to 10 wins.',
-            hearts: 'Pass 3 cards before each hand, follow suit, and avoid taking Hearts (1 pt each) or the Queen of Spades (13 pts)—unless you capture all 26 to Shoot the Moon!',
-            toweridle: 'Select Laser, Plasma, or Frost turrets and click any + pad to deploy them. Click a deployed tower to upgrade its Damage, Fire Rate, Range, or Rank.',
-            bastion: 'Your central bastion automatically fires lasers at incoming 360° bots and ships. Spend earned credits on Attack and Defense upgrades, or click/tap the radar for manual laser assist.'
+            stacker: {
+                summary: 'Press Space, Down Arrow, or Click/Tap to drop the moving neon block onto the tower. Line it up within 5 pixels for a Perfect +2 bonus!',
+                objective: 'Build the tallest possible neon skyscraper by stacking sliding horizontal blocks directly on top of the previous layer.',
+                controls: [
+                    'Desktop: Press Space, Down Arrow, Enter, or Left-Click anywhere on the stage to drop the active block.',
+                    'Touchscreen / Mobile: Tap directly on the game screen or press the on-screen Action / Down button.'
+                ],
+                rules: [
+                    'Each new block slides horizontally back and forth above the top of your tower.',
+                    'When you drop a block, any portion that overhangs past the edges of the block below is sliced off, shrinking the width of future blocks.',
+                    'If you align the moving block within 5 pixels of the block underneath, it snaps into exact alignment for a "PERFECT +2!" bonus.',
+                    'Block movement speed gradually increases as your tower climbs higher.',
+                    'If you miss the underlying block completely with zero overlap, the tower collapses and the run ends.'
+                ],
+                scoring: 'Standard placement awards +1 point; Perfect alignment awards +2 points. Unlock the Skyscraper Architect badge at 15 points.'
+            },
+            snake: {
+                summary: 'Use Arrow Keys, WASD, or swipe on the board to steer the blue snake toward apples without hitting the walls or your own tail.',
+                objective: 'Guide your snake across the 17×15 checkered arena to eat as many apples as possible without crashing.',
+                controls: [
+                    'Desktop: Use Arrow Keys or W, A, S, D to change direction.',
+                    'Touchscreen / Mobile: Swipe in any cardinal direction on the canvas or use the on-screen D-Pad.'
+                ],
+                rules: [
+                    'Your snake moves continuously forward once you make your first directional input.',
+                    'You cannot immediately reverse 180 degrees into your own neck segment.',
+                    'Eating a red apple grows your snake by one segment and spawns a new apple on an open tile.',
+                    'Colliding with the outer border wall or any segment of your own body ends the game immediately.'
+                ],
+                scoring: 'Each apple eaten awards +1 point and increases your snake length.'
+            },
+            invaders: {
+                summary: 'Move left and right with Arrow Keys or A/D and press Space to fire plasma bolts at descending alien waves. Reach 5,000 points for Rapid Fire!',
+                objective: 'Destroy every wave of descending alien invaders before they reach your defense line or strike your starfighter.',
+                controls: [
+                    'Move Left / Right: Left & Right Arrow keys, A / D keys, or D-Pad Left / Right.',
+                    'Fire Plasma Cannon: Spacebar, Up Arrow, or the on-screen Action button.'
+                ],
+                rules: [
+                    'Each wave begins with a 4×8 formation of 32 alien ships marching horizontally across the sector.',
+                    'Whenever any surviving alien reaches the left or right screen edge, the entire fleet reverses direction and drops closer to your ship.',
+                    'Aliens periodically fire red plasma bolts downward; getting hit once destroys your ship.',
+                    'If any alien reaches the vertical height of your ship, the sector is overrun and the game ends.',
+                    'Clearing all 32 aliens immediately launches the next wave with faster movement and higher enemy fire rates.'
+                ],
+                scoring: 'Each alien destroyed awards +100 points. Reaching 5,000 points unlocks Rapid Fire mode (more than doubling your fire rate).'
+            },
+            flappy: {
+                summary: 'Press Space, Up Arrow, W, or Click/Tap to thrust your cyber drone upward and weave cleanly through the glowing gaps.',
+                objective: 'Pilot your cyber drone through an endless gauntlet of vertical plasma pylons without crashing.',
+                controls: [
+                    'Desktop: Press Space, Up Arrow, W, or Click on the canvas to flap upward.',
+                    'Touchscreen / Mobile: Tap anywhere on the screen or tap the Action button.'
+                ],
+                rules: [
+                    'Gravity continuously pulls your drone downward; each flap applies an instant upward thrust.',
+                    'Pairs of emerald laser pylons scroll from right to left with a narrow vertical gap between them.',
+                    'Touching the top ceiling, bottom floor, or either pylon immediately destroys the drone.'
+                ],
+                scoring: 'Successfully passing each pair of pylons awards +10 points.'
+            },
+            breakout: {
+                summary: 'Move the paddle using Left/Right Arrow keys, A/D, your mouse, or touch drag to bounce the energy sphere and clear every neon brick.',
+                objective: 'Shatter all 40 neon bricks arranged in 5 rows without letting the energy sphere fall past your paddle.',
+                controls: [
+                    'Mouse / Touch: Move your cursor or drag your finger horizontally over the arena to position the paddle.',
+                    'Keyboard / D-Pad: Hold Left/Right Arrows or A/D to slide the paddle.'
+                ],
+                rules: [
+                    'The energy sphere bounces off the left, right, and top walls as well as your paddle.',
+                    'Striking a neon brick destroys it and reverses the vertical trajectory of the sphere.',
+                    'If the sphere drops below the bottom edge of the arena past your paddle, the round ends.',
+                    'Clearing all 40 bricks wins the stage.'
+                ],
+                scoring: 'Each shattered brick awards +25 points (1,000 points total for a full clear).'
+            },
+            pong: {
+                summary: 'Use Up/Down Arrow keys or W/S to control the left paddle. Outscore the adaptive AI bot to 7 points to win.',
+                objective: 'Win a classic cyber-paddle duel against the AI bot by being the first player to reach 7 points.',
+                controls: [
+                    'Desktop: Up/Down Arrow keys or W/S keys move your cyan paddle vertically.',
+                    'Touchscreen / Mobile: Use the D-Pad Up and Down buttons.'
+                ],
+                rules: [
+                    'The ball rebounds off the top and bottom walls at equal angles.',
+                    'Hitting the ball off-center on your paddle imparts vertical spin and slightly accelerates ball speed.',
+                    'When the ball passes behind your opponent’s right paddle, you score a point and the ball resets toward the center.',
+                    'First competitor to 7 points wins the match.'
+                ],
+                scoring: 'Each goal scored awards +1 match point (and +100 arcade leaderboard points).'
+            },
+            football: {
+                summary: 'Move your cursor or drag your finger across the 3D field to push the football past defenders into the top End Zone. Press C to cycle field themes.',
+                objective: 'Score as many touchdowns as possible before the drive clock runs out by guiding the football into the far End Zone.',
+                controls: [
+                    'Mouse / Touch: Move your cursor or drag your finger across the 3D field to steer the football.',
+                    'Theme Switch: Press C on your keyboard to cycle between Cyber Turf, Midnight Grid, and Solar Arena.'
+                ],
+                rules: [
+                    'You start each drive at the bottom of the 3D gridiron with 30 seconds on the clock.',
+                    'Five crimson defenders patrol laterally across the field at varying speeds.',
+                    'Getting tackled by any defender resets the ball back to the starting line of scrimmage without ending the game.',
+                    'Crossing into the top End Zone scores a Touchdown, advances to the next Drive, speeds up defenders, and adds +8 bonus seconds (up to 45s max).'
+                ],
+                scoring: 'Each Touchdown awards +100 points. Reach 200+ points to unlock the Gridiron MVP badge.'
+            },
+            '2048': {
+                summary: 'Use Arrow Keys, WASD, or swipe/tap directional controls to slide tiles across the 4x4 grid. Matching numbers merge into higher powers up to 2048!',
+                objective: 'Combine matching numbered power cores on a 4×4 grid to create higher-value tiles and reach 2048 or beyond.',
+                controls: [
+                    'Keyboard: Arrow Keys or W, A, S, D.',
+                    'Touchscreen / Buttons: Swipe directly on the 4×4 board or tap the on-screen directional arrows.'
+                ],
+                rules: [
+                    'Every move slides all tiles on the board as far as possible in the chosen direction.',
+                    'When two tiles with the exact same number collide during a slide, they merge into a single tile equal to their sum.',
+                    'Each tile can only merge once per turn.',
+                    'After every valid move that shifts or merges at least one tile, a new 2 (90% chance) or 4 (10% chance) spawns in an empty cell.',
+                    'When all 16 cells are occupied and no adjacent tiles can merge, the grid locks and the game ends.'
+                ],
+                scoring: 'Every merge adds the value of the newly formed tile to your score.'
+            },
+            wordguess: {
+                summary: 'Guess the secret 5-letter word in 6 tries. Green means right letter and spot, Yellow means in the word elsewhere, Gray means not in the word.',
+                objective: 'Deduce the hidden 5-letter tech/arcade word within 6 attempts.',
+                controls: [
+                    'Keyboard: Type A–Z letters, press Backspace to delete, and press Enter to submit.',
+                    'On-Screen Keypad: Tap letters, Enter, or Backspace (⌫) directly.'
+                ],
+                rules: [
+                    'Each guess must contain exactly 5 letters.',
+                    'Green tile: The letter is in the secret word and in the exact right position.',
+                    'Yellow/Amber tile: The letter is in the secret word, but in a different position.',
+                    'Gray tile: The letter does not appear anywhere in the secret word (or all instances of that letter are already accounted for).'
+                ],
+                scoring: 'Solving the word awards (7 − attempts used) × 150 points (up to 900 points for a first-try solve).'
+            },
+            numguess: {
+                summary: 'Crack the secret 4-digit vault PIN (0–9) in 8 guesses. Green means exact digit and position, Amber means right digit in a different slot.',
+                objective: 'Break into the cyber vault by deducing its secret 4-digit PIN (digits 0–9) in 8 or fewer tries.',
+                controls: [
+                    'Keyboard: Type digits 0–9, Backspace to erase, and Enter to test your code.',
+                    'On-Screen Keypad: Tap digits 0–9, ⌫ to erase, and OK to submit.'
+                ],
+                rules: [
+                    'Digits may repeat in the secret 4-digit PIN (for example, 0449).',
+                    'Green tile: Correct digit in the exact correct slot.',
+                    'Amber tile: Correct digit, but placed in the wrong slot.',
+                    'Gray tile: That digit is not in the remaining unmatched slots of the PIN.'
+                ],
+                scoring: 'Unlocking the vault awards (9 − attempts used) × 125 points (up to 1,000 points on attempt 1).'
+            },
+            minesweeper: {
+                summary: 'Dig safe tiles on the 9x9 grid while flagging all 10 hidden plasma mines. Numbers show how many mines touch that square.',
+                objective: 'Reveal all 71 safe tiles on the 9×9 security grid without detonating any of the 10 hidden plasma mines.',
+                controls: [
+                    'Left-Click / Tap: Dig a tile (or place/remove a flag when Flag Mode is toggled ON).',
+                    'Right-Click: Place or remove a warning flag (🚩) on an unrevealed tile.'
+                ],
+                rules: [
+                    'Your very first click is always guaranteed safe and clears an opening zone around it.',
+                    'A revealed number (1–8) indicates how many of the 8 surrounding adjacent tiles contain plasma mines.',
+                    'Tiles with 0 adjacent mines automatically flood-reveal neighboring safe tiles.',
+                    'Clicking a mine detonates it immediately, revealing all remaining mines and marking any misplaced flags.',
+                    'The board is won as soon as every non-mine tile has been revealed.'
+                ],
+                scoring: 'Each revealed safe tile awards +10 points, plus a +250 point sweep bonus upon clearing the entire board.'
+            },
+            tetris: {
+                summary: 'Use Left/Right Arrows to shift, Up Arrow to rotate, Down Arrow to soft-drop, and Space to hard-drop blocks and clear lines.',
+                objective: 'Arrange falling tetrominoes inside the 10×20 matrix to complete solid horizontal lines and prevent the stack from reaching the top.',
+                controls: [
+                    'Left / Right Arrows (or A / D): Shift active piece horizontally.',
+                    'Up Arrow (or W): Rotate piece 90° clockwise (with wall-kick adjustment).',
+                    'Down Arrow (or S): Soft drop one row.',
+                    'Spacebar / Action Button: Instant hard drop to the bottom.'
+                ],
+                rules: [
+                    'Seven classic tetromino shapes (I, O, T, J, L, S, Z) drop from the top center of the well, with the next piece previewed on the right.',
+                    'Whenever all 10 columns of a horizontal row are filled, that line clears and all rows above shift downward.',
+                    'Fall speed accelerates every 5 lines cleared.',
+                    'If a newly spawned piece overlaps existing locked blocks at the top of the well, the game ends.'
+                ],
+                scoring: '1 Line = 100 pts, 2 Lines = 300 pts, 3 Lines = 500 pts, 4 Lines (Tetris) = 800 pts, plus +2 pts per row hard-dropped.'
+            },
+            chess: {
+                summary: 'Click any white piece to view its legal moves, then click a highlighted square to move. Supports castling, en passant, promotion, and 3 bot tiers.',
+                objective: 'Checkmate your opponent’s King under full official FIDE chess rules.',
+                controls: [
+                    'Click / Tap a piece of your color to highlight all legal destination squares, then click a highlighted square to move.',
+                    'Use the right-hand panel to Undo moves, Resign, change Board & Piece styles, or switch between Vs. Bot and 2-Player mode.'
+                ],
+                rules: [
+                    'Full standard chess rules apply: Castling (kingside & queenside), En Passant captures, and Pawn Promotion to Queen, Rook, Bishop, or Knight.',
+                    'Illegal moves that leave or place your own King in check are automatically prevented.',
+                    'Matches can end in Checkmate, Stalemate, Threefold Repetition, Insufficient Material, or Resignation.',
+                    'Vs. Bot includes Easy, Medium, and Hard difficulty tiers (with quiescence capture evaluation and varied classical openings).'
+                ],
+                scoring: 'Defeating the Bot awards +250 pts (Easy), +500 pts (Medium), or +1,000 pts (Hard). 2-Player wins award +300 pts.'
+            },
+            checkers: {
+                summary: 'Click a cyan piece and move diagonally forward. Capturing jumps are mandatory, and reaching the far row crowns a King.',
+                objective: 'Capture all of your opponent’s checkers or leave them with no legal moves.',
+                controls: [
+                    'Click / Tap one of your cyan pieces to select it, then click a highlighted emerald target square to move or jump.'
+                ],
+                rules: [
+                    'Pieces move diagonally on dark squares only.',
+                    'Regular pieces move forward one diagonal square at a time; Kings (👑) move diagonally both forward and backward.',
+                    'Captures are made by jumping diagonally over an adjacent enemy piece onto an empty square immediately beyond it.',
+                    'Mandatory Capture Rule: Whenever one or more jump captures are available, you must play a capture move.',
+                    'Reaching the opponent’s back rank crowns your piece as a King.'
+                ],
+                scoring: 'Winning a match awards +300 points and counts toward the Board Tactician badge.'
+            },
+            backgammon: {
+                summary: 'Click Roll Dice, then select a cyan checker and a highlighted destination point to race all 15 checkers around and bear them off first.',
+                objective: 'Advance all 15 of your checkers past Point 12 and bear them off the board before the Bot bears off its 15 checkers.',
+                controls: [
+                    'Click "🎲 Roll Dice" to roll two 6-sided dice, click any point containing your checkers, and click a "Move +N" die button.'
+                ],
+                rules: [
+                    'Both players start with 15 checkers distributed across Points 1 through 12.',
+                    'On your turn, roll two dice to determine how many points forward you can move.',
+                    'Rolling doubles (e.g., 4–4) grants four moves of that die value instead of two.',
+                    'Each die can be applied to the same checker or split across two different checkers.',
+                    'If no legal move exists for your remaining dice, your turn passes automatically.'
+                ],
+                scoring: 'Bearing off all 15 checkers first wins the race and awards +350 points.'
+            },
+            euchre: {
+                summary: 'Bid in Round 1 on the turned-up kitty card or name trump in Round 2. Follow the led suit when possible; Right and Left Bowers are top trumps. First team to 10 wins.',
+                objective: 'Partner with North against West & East to be the first team to reach 10 points in 5-card trick-taking hands.',
+                controls: [
+                    'During Bidding: Click Order Up, Go Alone, Call Suit, or Pass.',
+                    'During Play: Click a valid card from your bottom hand to play it to the trick.'
+                ],
+                rules: [
+                    'Uses a 24-card deck (9, 10, J, Q, K, A in all four suits). Each player receives 5 cards and 1 card is turned up as the Kitty.',
+                    'Round 1 Bidding: Players may order the dealer to pick up the turned-up card as trump (dealer discards 1 card).',
+                    'Round 2 Bidding: If everyone passes Round 1, players may name any other suit as trump (Stick-the-Dealer applies if all pass again).',
+                    'Bower Hierarchy: The Jack of the trump suit is the Right Bower (highest card); the Jack of the same color is the Left Bower (second highest, treated as trump suit).',
+                    'Players must follow the led suit if able. Calling "Go Alone" sidelines your partner for bonus points.'
+                ],
+                scoring: 'Makers winning 3–4 tricks = 1 pt; All 5 tricks (March) = 2 pts (4 pts if Going Alone); Defenders taking 3+ tricks (Euchre) = 2 pts. First team to 10 wins.'
+            },
+            hearts: {
+                summary: 'Follow suit and avoid taking Hearts (1 pt each) or the Queen of Spades (13 pts)—unless you capture all 26 to Shoot the Moon!',
+                objective: 'Finish the 13-trick hand with the lowest penalty score by avoiding Hearts and the Queen of Spades.',
+                controls: [
+                    'Click / Tap a legal card in your hand when it is your turn to play to the center trick.'
+                ],
+                rules: [
+                    'All 52 cards are dealt evenly (13 per player). Whoever holds the 2 of Clubs (2♣) leads the first trick.',
+                    'Every player must follow the suit of the first card led if they hold any card of that suit.',
+                    'Hearts cannot be led until a Heart has been discarded on an earlier trick ("Hearts Broken"), unless you only hold Hearts.',
+                    'The highest card of the led suit wins the trick and leads next (no trump suit).',
+                    'Shoot the Moon: If one player captures all 13 Hearts AND the Queen of Spades (26 penalty points), they score 0 and all three opponents receive 26 penalty points!'
+                ],
+                scoring: 'Each Heart = 1 penalty point; Queen of Spades (Q♠) = 13 penalty points. Avoiding penalty points earns up to +390 arcade bonus points.'
+            },
+            toweridle: {
+                summary: 'Select Laser, Plasma, or Frost turrets and click any + pad to deploy them. Click a deployed tower to upgrade its Level.',
+                objective: 'Build and upgrade automated defense turrets along the winding grid path to prevent enemy waves from breaching your base.',
+                controls: [
+                    'Select Laser (40), Plasma (70), or Frost (55) at the top, then click any "+" build pad to deploy.',
+                    'Click an existing tower (L1, L2, etc.) to upgrade its damage multiplier (costs Level × 45 credits).'
+                ],
+                rules: [
+                    'You begin with 120 Credits and 10 Base Lives.',
+                    'Laser Turrets offer balanced damage and range; Plasma Turrets deal heavy close-range bursts; Frost Turrets cover wide patrol radii.',
+                    'Turrets automatically fire at enemies within their detection radius every tick.',
+                    'Each enemy that reaches the end of the path costs 1 Base Life; losing all 10 lives ends the run.'
+                ],
+                scoring: 'Defeating enemies earns +15 credits; clearing a wave awards +35 bonus credits and records your highest wave reached.'
+            },
+            bastion: {
+                summary: 'Your central bastion automatically fires lasers at incoming 360° bots and ships. Spend earned credits on Attack and Defense upgrades, or click/tap the radar for manual laser assist.',
+                objective: 'Defend your central energy core from 360-degree enemy swarms for as many waves as possible.',
+                controls: [
+                    'Your central turret automatically targets and fires at the nearest enemy.',
+                    'Click / Tap anywhere on the radar arena to fire an instant manual assist laser at that spot.',
+                    'Click Upgrade Laser (30) or Repair & Shield (30) to strengthen your bastion.'
+                ],
+                rules: [
+                    'Enemies spawn around the outer perimeter from all angles and converge toward the center.',
+                    'Each enemy that collides with your central bastion deals 15 Shield damage.',
+                    'Upgrading Laser increases both automatic and manual beam damage by +8; Repair & Shield increases max shield capacity by +20 and restores full shields.',
+                    'If your Shield drops to 0, the bastion is destroyed.'
+                ],
+                scoring: 'Each destroyed enemy awards +12 credits and +50 points. Every 400 points advances you to a harder enemy wave.'
+            }
         };
+
+        function formatGameRulesHTML(gameId) {
+            const game = GAMES.find(g => g.id === gameId);
+            const data = GAME_DIRECTIONS[gameId];
+            if (!data) return `<p class="text-sm text-gray-300">${game ? game.desc : ''}</p>`;
+            if (typeof data === 'string') return `<p class="text-sm text-gray-200 leading-relaxed">${data}</p>`;
+
+            return `
+                <div class="space-y-3 text-left">
+                    <div class="bg-black/30 border border-indigo-500/20 rounded-xl p-3.5">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-400 mb-1">
+                            <i class="fa-solid fa-bullseye mr-1.5"></i>Objective
+                        </div>
+                        <p class="text-xs sm:text-sm text-gray-200 leading-relaxed">${data.objective}</p>
+                    </div>
+
+                    <div class="bg-black/30 border border-indigo-500/20 rounded-xl p-3.5">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400 mb-1.5">
+                            <i class="fa-solid fa-gamepad mr-1.5"></i>Controls
+                        </div>
+                        <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-gray-200 leading-relaxed">
+                            ${data.controls.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="bg-black/30 border border-indigo-500/20 rounded-xl p-3.5">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 mb-1.5">
+                            <i class="fa-solid fa-scale-balanced mr-1.5"></i>Official Rules
+                        </div>
+                        <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-gray-200 leading-relaxed">
+                            ${data.rules.map(rule => `<li>${rule}</li>`).join('')}
+                        </ol>
+                    </div>
+
+                    <div class="bg-black/30 border border-indigo-500/20 rounded-xl p-3.5">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-pink-400 mb-1">
+                            <i class="fa-solid fa-trophy mr-1.5"></i>Scoring & Win Conditions
+                        </div>
+                        <p class="text-xs sm:text-sm text-gray-200 leading-relaxed">${data.scoring}</p>
+                    </div>
+                </div>
+            `;
+        }
 
         const BADGES = [
             { id: 'first_play', title: 'Quarter Inserted', desc: 'Launch your very first mini-game in Nexus Arcade.', icon: 'fa-coins' },
@@ -1383,6 +1760,7 @@
             inputMode: 'cursor',
             muted: Boolean(savedData.muted),
             paused: false,
+            showPastUpdates: false,
             activeGameId: null,
             activeInstance: null,
             animFrameId: null,
@@ -1902,15 +2280,14 @@
             const box = document.getElementById('gamePageDirectionsContainer');
             if (!box || !currentGame) return;
 
-            if (heading) heading.textContent = `${currentGame.title} — Rules & Controls`;
-            const rulesText = GAME_DIRECTIONS[currentGame.id] || currentGame.desc;
+            if (heading) heading.textContent = `${currentGame.title} — Full Rules & Controls`;
             box.innerHTML = `
-                <div class="bg-[#121225] border border-indigo-500/30 rounded-2xl p-5 sm:p-6 shadow-lg">
-                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-cyan-400 mb-2">
+                <div class="bg-[#121225] border border-indigo-500/30 rounded-2xl p-5 sm:p-6 shadow-lg space-y-4">
+                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-cyan-400">
                         ${renderGameIconMarkup(currentGame, 'w-4 h-4')}
                         <span>${currentGame.subtitle}</span>
                     </div>
-                    <p class="text-xs sm:text-sm text-gray-200 leading-relaxed">${rulesText}</p>
+                    ${formatGameRulesHTML(currentGame.id)}
                 </div>
             `;
         }
@@ -1985,12 +2362,38 @@
 
         function renderUpdatesPage() {
             const container = document.getElementById('updatesFeedContainer');
+            const heading = document.getElementById('updatesFeedHeading');
+            const btn = document.getElementById('togglePastUpdatesBtn');
+            const btnLabel = document.getElementById('togglePastUpdatesLabel');
             if (!container) return;
 
-            // Strictly show only today's updates (2026-12-11) and hide all past update logs from the UI
-            const todaysUpdates = UPDATE_CHANGELOG_ENTRIES.filter(entry => entry.date === TODAY_UPDATE_DATE);
+            const showingPast = Boolean(state.showPastUpdates);
 
-            container.innerHTML = todaysUpdates.map(entry => `
+            if (btnLabel) {
+                btnLabel.textContent = showingPast ? 'Latest Updates' : 'Past Updates';
+            }
+            if (btn) {
+                btn.className = showingPast
+                    ? 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 border border-cyan-300 text-white text-xs sm:text-sm font-bold shadow-lg transition-all'
+                    : 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#16162e] hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-300 hover:text-white text-xs sm:text-sm font-bold transition-all';
+            }
+            if (heading) {
+                heading.textContent = showingPast
+                    ? 'All Past Updates Archive (December 9 – December 11, 2026)'
+                    : 'December 12, 2026 — Patch v3.0 (Today)';
+            }
+
+            const entriesToShow = showingPast
+                ? UPDATE_CHANGELOG_ENTRIES.filter(entry => entry.date !== TODAY_UPDATE_DATE)
+                : UPDATE_CHANGELOG_ENTRIES.filter(entry => entry.date === TODAY_UPDATE_DATE);
+
+            const formatReleaseDate = isoDate => {
+                if (isoDate === '2026-12-11') return 'December 11, 2026';
+                if (isoDate === '2026-12-09') return 'December 9, 2026';
+                return isoDate;
+            };
+
+            container.innerHTML = entriesToShow.map(entry => `
                 <div class="bg-[#121225] border ${entry.borderClass} rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div class="flex items-start gap-4">
                         <div class="w-11 h-11 rounded-xl border ${entry.iconBgClass} flex items-center justify-center shrink-0 text-lg">
@@ -2000,6 +2403,7 @@
                             <div class="flex flex-wrap items-center gap-2 mb-1">
                                 <h4 class="font-bold text-white text-base">${entry.title}</h4>
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${entry.badgeClass}">${entry.category}</span>
+                                ${showingPast ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/5 text-gray-400 border border-white/10">${formatReleaseDate(entry.date)}</span>` : ''}
                             </div>
                             <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">${entry.desc}</p>
                         </div>
@@ -2013,9 +2417,16 @@
             `).join('');
         }
 
+        function togglePastUpdatesView() {
+            state.showPastUpdates = !state.showPastUpdates;
+            renderUpdatesPage();
+            playSFX('click');
+        }
+
         function openUpdatesPage() {
             cleanupActiveGame();
             hideAllMainViews();
+            state.showPastUpdates = false;
             renderUpdatesPage();
             const page = document.getElementById('updatesPageView');
             if (page) page.classList.remove('hidden');
@@ -2414,7 +2825,10 @@
             const startDesc = document.getElementById('startOverlayDesc');
             if (startIcon) startIcon.innerHTML = renderGameIconMarkup(game, 'w-8 h-8');
             if (startTitle) startTitle.textContent = game.title;
-            if (startDesc) startDesc.textContent = GAME_DIRECTIONS[game.id] || game.desc;
+            if (startDesc) {
+                const dirEntry = GAME_DIRECTIONS[game.id];
+                startDesc.textContent = (dirEntry && dirEntry.summary) ? dirEntry.summary : game.desc;
+            }
             if (startOverlay) startOverlay.classList.remove('hidden');
 
             document.getElementById('pauseOverlay')?.classList.add('hidden');
@@ -2602,8 +3016,8 @@
             if (!game) return;
             const titleEl = document.getElementById('dirModalTitle');
             const bodyEl = document.getElementById('dirModalBody');
-            if (titleEl) titleEl.textContent = `${game.title} — How to Play`;
-            if (bodyEl) bodyEl.textContent = GAME_DIRECTIONS[game.id] || game.desc;
+            if (titleEl) titleEl.textContent = `${game.title} — Complete Rulebook`;
+            if (bodyEl) bodyEl.innerHTML = formatGameRulesHTML(game.id);
             document.getElementById('directionsModal')?.classList.remove('hidden');
         }
 
@@ -4945,21 +5359,12 @@
             }
 
             function pickBotMove(deadline = performance.now() + 29500) {
-                const moves = game.moves({ verbose: true });
-                if (!moves.length) return null;
+                const candidateMoves = game.moves({ verbose: true });
+                if (!candidateMoves.length) return null;
 
                 const botColor = game.turn();
                 const history = game.history();
                 const isFirstBotMove = !botHasMovedThisGame && history.length <= 1;
-
-                // Ensure at the start of each game the bot never repeats the same opening move twice in a row across games
-                let candidateMoves = moves;
-                if (isFirstBotMove && lastBotOpeningMoveByColor[botColor]) {
-                    const nonRepeating = moves.filter(m => m.san !== lastBotOpeningMoveByColor[botColor]);
-                    if (nonRepeating.length > 0) {
-                        candidateMoves = nonRepeating;
-                    }
-                }
 
                 let chosenMove = null;
 
@@ -5198,7 +5603,13 @@
                     selectedSquare = null;
                     legalMovesForSelected = [];
                     if (executed) {
-                        playSFX(executed.captured ? 'score' : 'click');
+                        if (executed.captured) {
+                            const capturePts = (PIECE_VALUES[executed.captured] || 1) * 10;
+                            recordScore('chess', (state.highScores.chess || 0) + capturePts);
+                            playSFX('score');
+                        } else {
+                            playSFX('click');
+                        }
                     }
                     render();
                     checkMatchEnd();
@@ -5230,7 +5641,13 @@
                 selectedSquare = null;
                 legalMovesForSelected = [];
                 const executed = game.move({ from, to, promotion: promoPiece });
-                if (executed) playSFX('win');
+                if (executed) {
+                    if (executed.captured) {
+                        const capturePts = (PIECE_VALUES[executed.captured] || 1) * 10;
+                        recordScore('chess', (state.highScores.chess || 0) + capturePts);
+                    }
+                    playSFX('win');
+                }
                 render();
                 checkMatchEnd();
                 scheduleBotMoveIfNeeded();
