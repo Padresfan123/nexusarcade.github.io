@@ -318,9 +318,9 @@
             padding: 0 !important;
         }
 
-        /* Ensure global live clock stays visible even in fullscreen game mode */
+        /* Ensure global live clock stays visible and interactive even in fullscreen game mode */
         #globalDateTimeBar {
-            pointer-events: none;
+            pointer-events: auto;
         }
 
         /* Touchscreen-Optimized Interface Mode */
@@ -355,13 +355,76 @@
 </head>
 <body class="min-h-screen w-full flex flex-col justify-between select-none">
 
-    <!-- Persistent Global Live Date & Time Display (Always Visible Across Every Page & Fullscreen Mode) -->
-    <div id="globalDateTimeBar" class="fixed bottom-3 left-3 z-[80] bg-[#0d0d1c]/90 backdrop-blur-md border border-cyan-500/35 rounded-xl px-3.5 py-2 shadow-xl shadow-black/40 flex items-center gap-2.5 text-xs">
-        <i class="fa-regular fa-clock text-cyan-400 text-sm"></i>
-        <div class="flex flex-col sm:flex-row sm:items-center sm:gap-2 leading-tight">
-            <span id="globalLiveDate" class="font-bold text-gray-200"></span>
-            <span class="hidden sm:inline text-cyan-500/60">•</span>
-            <span id="globalLiveTime" class="font-mono font-extrabold text-cyan-300"></span>
+    <!-- Persistent Global Live Date & Time Display + Customizer (Always Visible Across Every Page & Fullscreen Mode) -->
+    <div id="globalDateTimeBar" class="fixed bottom-3 left-3 z-[80] flex flex-col gap-2">
+        <!-- Popover Settings Panel -->
+        <div id="clockSettingsPanel" class="hidden w-72 bg-[#121226]/95 backdrop-blur-md border border-cyan-500/45 rounded-2xl p-4 shadow-2xl shadow-black/70 text-xs space-y-3">
+            <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+                <span class="font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-sliders"></i> Timestamp Settings
+                </span>
+                <button type="button" onclick="toggleClockSettings()" class="text-gray-400 hover:text-white w-6 h-6 rounded-lg flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Time Format -->
+            <div class="space-y-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Time Format</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" id="clkOpt12h" onclick="updateClockPref('hour12', true)" class="py-1.5 rounded-lg border font-bold transition-all">12-Hour</button>
+                    <button type="button" id="clkOpt24h" onclick="updateClockPref('hour12', false)" class="py-1.5 rounded-lg border font-bold transition-all">24-Hour</button>
+                </div>
+            </div>
+
+            <!-- Toggles -->
+            <div class="space-y-1.5">
+                <label class="flex items-center justify-between bg-[#0a0a16] border border-gray-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-cyan-500/40">
+                    <span class="font-semibold text-gray-200">Show Seconds</span>
+                    <input type="checkbox" id="clkChkSeconds" onchange="updateClockPref('showSeconds', this.checked)" class="accent-cyan-400 w-3.5 h-3.5">
+                </label>
+                <label class="flex items-center justify-between bg-[#0a0a16] border border-gray-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-cyan-500/40">
+                    <span class="font-semibold text-gray-200">Show Date</span>
+                    <input type="checkbox" id="clkChkDate" onchange="updateClockPref('showDate', this.checked)" class="accent-cyan-400 w-3.5 h-3.5">
+                </label>
+                <label class="flex items-center justify-between bg-[#0a0a16] border border-gray-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-cyan-500/40">
+                    <span class="font-semibold text-gray-200">Show Day of Week</span>
+                    <input type="checkbox" id="clkChkWeekday" onchange="updateClockPref('showWeekday', this.checked)" class="accent-cyan-400 w-3.5 h-3.5">
+                </label>
+            </div>
+
+            <!-- Date Style -->
+            <div class="space-y-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Date Format</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" id="clkDateShort" onclick="updateClockPref('dateStyle', 'short')" class="py-1.5 rounded-lg border font-bold transition-all">Dec 15, 2026</button>
+                    <button type="button" id="clkDateNumeric" onclick="updateClockPref('dateStyle', 'numeric')" class="py-1.5 rounded-lg border font-bold transition-all">12/15/2026</button>
+                </div>
+            </div>
+
+            <!-- Screen Corner Position -->
+            <div class="space-y-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Screen Position</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" id="clkPosBL" onclick="updateClockPref('position', 'bottom-left')" class="py-1.5 rounded-lg border font-bold transition-all">Bottom Left</button>
+                    <button type="button" id="clkPosBR" onclick="updateClockPref('position', 'bottom-right')" class="py-1.5 rounded-lg border font-bold transition-all">Bottom Right</button>
+                    <button type="button" id="clkPosTL" onclick="updateClockPref('position', 'top-left')" class="py-1.5 rounded-lg border font-bold transition-all">Top Left</button>
+                    <button type="button" id="clkPosTR" onclick="updateClockPref('position', 'top-right')" class="py-1.5 rounded-lg border font-bold transition-all">Top Right</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Clock Pill -->
+        <div class="bg-[#0d0d1c]/90 backdrop-blur-md border border-cyan-500/35 rounded-xl px-3 py-2 shadow-xl shadow-black/40 flex items-center gap-2.5 text-xs">
+            <i class="fa-regular fa-clock text-cyan-400 text-sm"></i>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:gap-2 leading-tight">
+                <span id="globalLiveDate" class="font-bold text-gray-200"></span>
+                <span id="globalDateTimeSep" class="hidden sm:inline text-cyan-500/60">•</span>
+                <span id="globalLiveTime" class="font-mono font-extrabold text-cyan-300"></span>
+            </div>
+            <button type="button" onclick="toggleClockSettings()" class="ml-1 w-6 h-6 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-500/30 text-cyan-300 hover:text-white flex items-center justify-center transition-colors" title="Customize Timestamp Settings">
+                <i class="fa-solid fa-gear text-[11px]"></i>
+            </button>
         </div>
     </div>
 
@@ -7529,142 +7592,297 @@
             let wave = 1;
             let score = 0;
             let enemies = [];
-            let beams = [];
+            let lasers = [];
             let alive = true;
+            const cx = cvs.width / 2;
+            const cy = cvs.height / 2;
+
+            function updateHud() {
+                const credEl = document.getElementById('bsCredits');
+                const waveEl = document.getElementById('bsWave');
+                const hpEl = document.getElementById('bsHp');
+                if (credEl) credEl.textContent = `CREDITS: ${credits}`;
+                if (waveEl) waveEl.textContent = `WAVE ${wave}`;
+                if (hpEl) hpEl.textContent = `SHIELD: ${Math.max(0, hp)}/${maxHp}`;
+            }
 
             function spawnEnemy() {
-                const ang = Math.random() * Math.PI * 2;
-                const dist = 190;
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 210;
+                const baseHp = 22 + wave * 10;
                 enemies.push({
-                    x: cvs.width / 2 + Math.cos(ang) * dist,
-                    y: cvs.height / 2 + Math.sin(ang) * dist,
-                    hp: 20 + wave * 10,
-                    spd: 0.55 + wave * 0.06
+                    x: cx + Math.cos(angle) * dist,
+                    y: cy + Math.sin(angle) * dist,
+                    hp: baseHp,
+                    maxHp: baseHp,
+                    spd: 0.75 + wave * 0.1
                 });
             }
 
-            cvs.addEventListener('pointerdown', e => {
+            function fireAt(tx, ty) {
                 if (!alive || state.paused) return;
-                const rect = cvs.getBoundingClientRect();
-                const mx = ((e.clientX - rect.left) / rect.width) * cvs.width;
-                const my = ((e.clientY - rect.top) / rect.height) * cvs.height;
-                beams.push({ x: mx, y: my, life: 8 });
-                enemies.forEach(en => {
-                    if (Math.hypot(en.x - mx, en.y - my) < 26) en.hp -= atk;
-                });
-                playSFX('shoot');
-            });
-
-            document.getElementById('bsUpAtk').onclick = () => {
-                if (credits >= 30) { credits -= 30; atk += 8; playSFX('score'); }
-            };
-            document.getElementById('bsUpDef').onclick = () => {
-                if (credits >= 30) { credits -= 30; maxHp += 20; hp = maxHp; playSFX('score'); }
-            };
-
-            let frame = 0;
-            function loop() {
-                state.animFrameId = requestAnimationFrame(loop);
-                if (!alive || state.paused) return;
-                frame++;
-                if (frame % Math.max(28, 70 - wave * 4) === 0) spawnEnemy();
-
-                const cx = cvs.width / 2, cy = cvs.height / 2;
-                if (frame % 24 === 0 && enemies.length > 0) {
-                    enemies.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
-                    const target = enemies[0];
-                    target.hp -= atk;
-                    beams.push({ x: target.x, y: target.y, life: 6 });
-                }
-
+                lasers.push({ x1: cx, y1: cy, x2: tx, y2: ty, life: 8 });
                 for (let i = enemies.length - 1; i >= 0; i--) {
                     const en = enemies[i];
-                    if (en.hp <= 0) {
-                        enemies.splice(i, 1);
-                        credits += 12;
-                        score += 50;
-                        if (score % 400 === 0) wave++;
-                        recordScore('bastion', score);
-                        playSFX('score');
-                        continue;
-                    }
-                    const ang = Math.atan2(cy - en.y, cx - en.x);
-                    en.x += Math.cos(ang) * en.spd;
-                    en.y += Math.sin(ang) * en.spd;
-                    if (Math.hypot(en.x - cx, en.y - cy) < 20) {
-                        enemies.splice(i, 1);
-                        hp -= 15;
-                        playSFX('hit');
-                        if (hp <= 0) {
-                            alive = false;
-                            triggerGameOver('BASTION DESTROYED!', `Final Score: ${score} • Wave ${wave}`);
-                            return;
+                    if (Math.hypot(en.x - tx, en.y - ty) <= 22) {
+                        en.hp -= atk;
+                        if (en.hp <= 0) {
+                            enemies.splice(i, 1);
+                            credits += 12;
+                            score += 50;
+                            wave = Math.floor(score / 400) + 1;
+                            recordScore('bastion', score);
+                            playSFX('score');
                         }
                     }
                 }
+                updateHud();
+            }
 
-                document.getElementById('bsCredits').textContent = `CREDITS: ${credits}`;
-                document.getElementById('bsWave').textContent = `WAVE ${wave}`;
-                document.getElementById('bsHp').textContent = `SHIELD: ${Math.max(0, hp)}/${maxHp}`;
+            const autoFireId = setInterval(() => {
+                if (!alive || state.paused) return;
+                if (enemies.length < 3 + wave && Math.random() < 0.65) spawnEnemy();
+                if (enemies.length > 0) {
+                    enemies.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+                    fireAt(enemies[0].x, enemies[0].y);
+                    playSFX('shoot');
+                }
+            }, 480);
+            state.intervals.push(autoFireId);
+
+            function onCanvasClick(e) {
+                const rect = cvs.getBoundingClientRect();
+                const mx = ((e.clientX - rect.left) / rect.width) * cvs.width;
+                const my = ((e.clientY - rect.top) / rect.height) * cvs.height;
+                fireAt(mx, my);
+                playSFX('shoot');
+            }
+            cvs.addEventListener('pointerdown', onCanvasClick);
+
+            document.getElementById('bsUpAtk').onclick = () => {
+                if (credits >= 30 && alive) {
+                    credits -= 30;
+                    atk += 8;
+                    playSFX('click');
+                    updateHud();
+                }
+            };
+            document.getElementById('bsUpDef').onclick = () => {
+                if (credits >= 30 && alive) {
+                    credits -= 30;
+                    maxHp += 20;
+                    hp = maxHp;
+                    playSFX('click');
+                    updateHud();
+                }
+            };
+
+            function loop() {
+                state.animFrameId = requestAnimationFrame(loop);
+                if (!alive || state.paused) return;
 
                 ctx.fillStyle = '#07050f';
                 ctx.fillRect(0, 0, cvs.width, cvs.height);
 
-                ctx.strokeStyle = '#a855f7';
-                ctx.lineWidth = 2;
-                beams = beams.filter(b => b.life-- > 0);
-                beams.forEach(b => {
+                // Radar rings
+                ctx.strokeStyle = 'rgba(168, 85, 247, 0.16)';
+                [55, 105, 155].forEach(r => {
                     ctx.beginPath();
-                    ctx.moveTo(cx, cy);
-                    ctx.lineTo(b.x, b.y);
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
                     ctx.stroke();
                 });
 
+                // Central Bastion Turret
                 ctx.fillStyle = '#22d3ee';
                 ctx.beginPath();
                 ctx.arc(cx, cy, 16, 0, Math.PI * 2);
                 ctx.fill();
 
-                ctx.fillStyle = '#f43f5e';
-                enemies.forEach(en => {
-                    ctx.beginPath();
-                    ctx.arc(en.x, en.y, 8, 0, Math.PI * 2);
-                    ctx.fill();
-                });
-            }
-            loop();
-            return { cleanup() {} };
-        }
+                for (let i = enemies.length - 1; i >= 0; i--) {
+                    const en = enemies[i];
+                    const ang = Math.atan2(cy - en.y, cx - en.x);
+                    en.x += Math.cos(ang) * en.spd;
+                    en.y += Math.sin(ang) * en.spd;
 
-        // Global keyboard shortcut for Pause (P)
-        window.addEventListener('keydown', e => {
-            if ((e.key === 'p' || e.key === 'P') && state.activeGameId) {
-                const tag = document.activeElement?.tagName;
-                if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
-                    togglePauseGame();
+                    if (Math.hypot(en.x - cx, en.y - cy) <= 20) {
+                        enemies.splice(i, 1);
+                        hp -= 15;
+                        playSFX('hit');
+                        updateHud();
+                        if (hp <= 0) {
+                            alive = false;
+                            clearInterval(autoFireId);
+                            triggerGameOver('BASTION DESTROYED!', `Final Score: ${score} • Wave ${wave}`);
+                            return;
+                        }
+                        continue;
+                    }
+
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.beginPath();
+                    ctx.arc(en.x, en.y, 9, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                for (let i = lasers.length - 1; i >= 0; i--) {
+                    const l = lasers[i];
+                    ctx.strokeStyle = '#c084fc';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(l.x1, l.y1);
+                    ctx.lineTo(l.x2, l.y2);
+                    ctx.stroke();
+                    l.life--;
+                    if (l.life <= 0) lasers.splice(i, 1);
                 }
             }
-        });
+            updateHud();
+            loop();
 
-        // Persistent Global Live Date & Time Updater
+            return {
+                cleanup() {
+                    clearInterval(autoFireId);
+                    cvs.removeEventListener('pointerdown', onCanvasClick);
+                }
+            };
+        }
+
+        // Persistent Global Live Date & Time Updater + User Customizer
+        const DEFAULT_CLOCK_PREFS = {
+            hour12: true,
+            showSeconds: true,
+            showDate: true,
+            showWeekday: true,
+            dateStyle: 'short', // 'short' | 'numeric'
+            position: 'bottom-left' // 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right'
+        };
+
+        let clockPrefs = {
+            ...DEFAULT_CLOCK_PREFS,
+            ...(savedData.clockPrefs || {})
+        };
+
+        function persistClockPrefs() {
+            try {
+                const cur = loadSavedState();
+                cur.clockPrefs = clockPrefs;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
+            } catch (e) {}
+        }
+
+        function applyClockPositionAndControls() {
+            const bar = document.getElementById('globalDateTimeBar');
+            const panel = document.getElementById('clockSettingsPanel');
+            if (bar) {
+                bar.classList.remove('top-3', 'bottom-3', 'left-3', 'right-3', 'items-start', 'items-end');
+                if (clockPrefs.position === 'bottom-right') {
+                    bar.classList.add('bottom-3', 'right-3', 'items-end');
+                } else if (clockPrefs.position === 'top-left') {
+                    bar.classList.add('top-3', 'left-3', 'items-start');
+                } else if (clockPrefs.position === 'top-right') {
+                    bar.classList.add('top-3', 'right-3', 'items-end');
+                } else {
+                    bar.classList.add('bottom-3', 'left-3', 'items-start');
+                }
+
+                // Place popover below the pill when anchored at the top, and above when anchored at the bottom
+                if (panel) {
+                    const isTop = clockPrefs.position.startsWith('top');
+                    panel.style.order = isTop ? '2' : '0';
+                }
+            }
+
+            const activeBtn = 'border-cyan-400 bg-cyan-500/20 text-white';
+            const inactiveBtn = 'border-gray-800 bg-[#0a0a16] text-gray-400 hover:text-white';
+
+            const btn12 = document.getElementById('clkOpt12h');
+            const btn24 = document.getElementById('clkOpt24h');
+            if (btn12) btn12.className = `py-1.5 rounded-lg border font-bold transition-all ${clockPrefs.hour12 ? activeBtn : inactiveBtn}`;
+            if (btn24) btn24.className = `py-1.5 rounded-lg border font-bold transition-all ${!clockPrefs.hour12 ? activeBtn : inactiveBtn}`;
+
+            const chkSec = document.getElementById('clkChkSeconds');
+            const chkDate = document.getElementById('clkChkDate');
+            const chkWk = document.getElementById('clkChkWeekday');
+            if (chkSec) chkSec.checked = Boolean(clockPrefs.showSeconds);
+            if (chkDate) chkDate.checked = Boolean(clockPrefs.showDate);
+            if (chkWk) {
+                chkWk.checked = Boolean(clockPrefs.showWeekday);
+                chkWk.disabled = !clockPrefs.showDate;
+            }
+
+            const btnShort = document.getElementById('clkDateShort');
+            const btnNum = document.getElementById('clkDateNumeric');
+            if (btnShort) btnShort.className = `py-1.5 rounded-lg border font-bold transition-all ${clockPrefs.dateStyle === 'short' ? activeBtn : inactiveBtn}`;
+            if (btnNum) btnNum.className = `py-1.5 rounded-lg border font-bold transition-all ${clockPrefs.dateStyle === 'numeric' ? activeBtn : inactiveBtn}`;
+
+            const posMap = {
+                'bottom-left': 'clkPosBL',
+                'bottom-right': 'clkPosBR',
+                'top-left': 'clkPosTL',
+                'top-right': 'clkPosTR'
+            };
+            Object.entries(posMap).forEach(([posKey, elId]) => {
+                const el = document.getElementById(elId);
+                if (el) el.className = `py-1.5 rounded-lg border font-bold transition-all ${clockPrefs.position === posKey ? activeBtn : inactiveBtn}`;
+            });
+        }
+
+        function toggleClockSettings() {
+            const panel = document.getElementById('clockSettingsPanel');
+            if (!panel) return;
+            panel.classList.toggle('hidden');
+            applyClockPositionAndControls();
+            playSFX('click');
+        }
+
+        function updateClockPref(key, value) {
+            clockPrefs[key] = value;
+            persistClockPrefs();
+            applyClockPositionAndControls();
+            updateGlobalDateTime();
+            playSFX('click');
+        }
+
         function updateGlobalDateTime() {
             const dateEl = document.getElementById('globalLiveDate');
+            const sepEl = document.getElementById('globalDateTimeSep');
             const timeEl = document.getElementById('globalLiveTime');
             if (!dateEl || !timeEl) return;
 
             const now = new Date();
-            dateEl.textContent = now.toLocaleDateString(undefined, {
-                weekday: 'short',
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric'
-            });
-            timeEl.textContent = now.toLocaleTimeString(undefined, {
+            if (clockPrefs.showDate) {
+                const dateOptions = clockPrefs.dateStyle === 'numeric'
+                    ? {
+                        ...(clockPrefs.showWeekday ? { weekday: 'short' } : {}),
+                        month: 'numeric',
+                        day: 'numeric',
+                        year: 'numeric'
+                    }
+                    : {
+                        ...(clockPrefs.showWeekday ? { weekday: 'short' } : {}),
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric'
+                    };
+                dateEl.textContent = now.toLocaleDateString(undefined, dateOptions);
+                dateEl.classList.remove('hidden');
+                if (sepEl) sepEl.classList.remove('hidden');
+            } else {
+                dateEl.textContent = '';
+                dateEl.classList.add('hidden');
+                if (sepEl) sepEl.classList.add('hidden');
+            }
+
+            const timeOptions = {
+                hour12: Boolean(clockPrefs.hour12),
                 hour: 'numeric',
                 minute: '2-digit',
-                second: '2-digit'
-            });
+                ...(clockPrefs.showSeconds ? { second: '2-digit' } : {})
+            };
+            timeEl.textContent = now.toLocaleTimeString(undefined, timeOptions);
         }
+
+        applyClockPositionAndControls();
         updateGlobalDateTime();
         setInterval(updateGlobalDateTime, 1000);
 
