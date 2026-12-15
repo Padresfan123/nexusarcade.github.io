@@ -318,6 +318,11 @@
             padding: 0 !important;
         }
 
+        /* Ensure global live clock stays visible even in fullscreen game mode */
+        #globalDateTimeBar {
+            pointer-events: none;
+        }
+
         /* Touchscreen-Optimized Interface Mode */
         body.touch-mode button,
         body.touch-mode [role="button"],
@@ -349,6 +354,16 @@
     </style>
 </head>
 <body class="min-h-screen w-full flex flex-col justify-between select-none">
+
+    <!-- Persistent Global Live Date & Time Display (Always Visible Across Every Page & Fullscreen Mode) -->
+    <div id="globalDateTimeBar" class="fixed bottom-3 left-3 z-[80] bg-[#0d0d1c]/90 backdrop-blur-md border border-cyan-500/35 rounded-xl px-3.5 py-2 shadow-xl shadow-black/40 flex items-center gap-2.5 text-xs">
+        <i class="fa-regular fa-clock text-cyan-400 text-sm"></i>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:gap-2 leading-tight">
+            <span id="globalLiveDate" class="font-bold text-gray-200"></span>
+            <span class="hidden sm:inline text-cyan-500/60">•</span>
+            <span id="globalLiveTime" class="font-mono font-extrabold text-cyan-300"></span>
+        </div>
+    </div>
 
     <!-- Dedicated Full-Page Input Device Selection Screen (Shown on Initial Website Load) -->
     <section id="inputModePageView" class="min-h-screen w-full bg-[#080811] flex flex-col items-center justify-center px-4 sm:px-8 py-12 relative overflow-hidden">
@@ -722,13 +737,13 @@
                     <i class="fa-solid fa-arrow-left text-cyan-400"></i>
                     <span>Back to Arcade</span>
                 </button>
-                <button type="button" id="togglePastUpdatesBtn" onclick="togglePastUpdatesView()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#16162e] hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-300 hover:text-white text-xs sm:text-sm font-bold transition-all">
-                    <i class="fa-solid fa-clock-rotate-left text-cyan-400"></i>
-                    <span id="togglePastUpdatesLabel">Past Updates</span>
+                <button type="button" onclick="openPastUpdatesPage()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#16162e] hover:bg-purple-600 border border-purple-500/40 text-purple-300 hover:text-white text-xs sm:text-sm font-bold transition-all">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Past Updates</span>
                 </button>
             </div>
             <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                <i class="fa-solid fa-calendar-day mr-1.5"></i>December 12, 2026 • Latest Release Log
+                <i class="fa-solid fa-calendar-day mr-1.5"></i>December 15, 2026 • Today
             </span>
         </div>
 
@@ -739,9 +754,9 @@
                     <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-cyan-400 mb-2">
                         <i class="fa-solid fa-sparkles"></i> NEXUS ARCADE CHANGELOG
                     </div>
-                    <h2 class="text-2xl sm:text-4xl font-extrabold text-white font-display mb-2">December 12, 2026 Updates</h2>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-white font-display mb-2">Today's Updates</h2>
                     <p class="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed">
-                        Today's Patch v3.0 introduces a custom Spade icon emblem for Euchre, upgraded Chess Hard-mode AI with quiescence search and a strict 30-second move watchdog, plus new resign and classic opening variations.
+                        Check out everything released today (Tuesday, December 15, 2026). Use the Past Updates button above to view earlier update days.
                     </p>
                 </div>
                 <div class="grid grid-cols-3 gap-2.5 shrink-0 text-center">
@@ -750,7 +765,7 @@
                         <div class="text-[10px] uppercase text-gray-400 font-bold">Curated Games</div>
                     </div>
                     <div class="bg-black/40 border border-white/10 rounded-2xl px-3.5 py-2.5">
-                        <div class="text-lg sm:text-xl font-black text-emerald-400">v3.0</div>
+                        <div class="text-lg sm:text-xl font-black text-emerald-400">v3.2</div>
                         <div class="text-[10px] uppercase text-gray-400 font-bold">Current Build</div>
                     </div>
                     <div class="bg-black/40 border border-white/10 rounded-2xl px-3.5 py-2.5">
@@ -761,14 +776,70 @@
             </div>
         </div>
 
-        <!-- Updates Feed Section -->
+        <!-- Today's Updates Feed Section -->
         <div class="mb-10">
-            <div class="flex items-center gap-2 mb-4">
+            <div class="flex items-center gap-2 mb-5">
                 <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
-                <h3 id="updatesFeedHeading" class="text-sm font-extrabold uppercase tracking-widest text-cyan-300">December 12, 2026 — Patch v3.0 (Today)</h3>
+                <h3 id="updatesFeedHeading" class="text-sm font-extrabold uppercase tracking-widest text-cyan-300">Today's Updates — Tuesday, December 15, 2026</h3>
             </div>
-            <div id="updatesFeedContainer" class="space-y-4"></div>
+            <div id="updatesFeedContainer" class="space-y-8"></div>
         </div>
+    </section>
+
+    <!-- Dedicated Full-Page Past Updates View (Accessible Only From Updates Page) -->
+    <section id="pastUpdatesPageView" class="hidden w-full px-4 sm:px-8 lg:px-12 py-8 flex-grow">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <button type="button" onclick="openUpdatesPage()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#16162e] hover:bg-cyan-600 border border-cyan-500/40 text-cyan-300 hover:text-white text-xs sm:text-sm font-bold transition-all">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Updates</span>
+            </button>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                <i class="fa-solid fa-clock-rotate-left mr-1.5"></i>PAST UPDATES ARCHIVE
+            </span>
+        </div>
+
+        <div class="rounded-3xl bg-gradient-to-r from-purple-950 via-slate-900 to-indigo-950 border border-purple-500/30 p-6 sm:p-8 mb-8 shadow-2xl">
+            <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-purple-300 mb-2">
+                <i class="fa-solid fa-archive"></i> PREVIOUS RELEASES
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-white font-display mb-2">Past Updates</h2>
+            <p class="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed">
+                Every previous update day organized into its own section in newest-to-oldest order.
+            </p>
+        </div>
+
+        <div class="mb-10">
+            <div class="flex items-center gap-2 mb-5">
+                <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+                <h3 class="text-sm font-extrabold uppercase tracking-widest text-purple-300">Select a Past Update Date</h3>
+            </div>
+            <div id="pastUpdatesFeedContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+    </section>
+
+    <!-- Dedicated Single Past Update Day View (Accessible Only From Past Updates Page) -->
+    <section id="pastUpdateDayPageView" class="hidden w-full px-4 sm:px-8 lg:px-12 py-8 flex-grow">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <button type="button" onclick="openPastUpdatesPage()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#16162e] hover:bg-purple-600 border border-purple-500/40 text-purple-300 hover:text-white text-xs sm:text-sm font-bold transition-all">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Past Updates</span>
+            </button>
+            <span id="pastUpdateDayBadge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                <i class="fa-solid fa-calendar-day mr-1.5"></i>PAST UPDATE DAY
+            </span>
+        </div>
+
+        <div class="rounded-3xl bg-gradient-to-r from-indigo-950 via-slate-900 to-purple-950 border border-indigo-500/30 p-6 sm:p-8 mb-8 shadow-2xl">
+            <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-indigo-300 mb-2">
+                <i class="fa-solid fa-clock-rotate-left"></i> ARCHIVED CHANGELOG
+            </div>
+            <h2 id="pastUpdateDayTitle" class="text-2xl sm:text-4xl font-extrabold text-white font-display mb-2">Updates</h2>
+            <p class="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed">
+                Viewing all patches, improvements, and game updates released on this date.
+            </p>
+        </div>
+
+        <div id="pastUpdateDayFeedContainer" class="space-y-8 mb-10"></div>
     </section>
 
     <!-- Dedicated Full-Page Sign In / Create Account View -->
@@ -1213,8 +1284,126 @@
             }
         ];
 
-        const TODAY_UPDATE_DATE = '2026-12-12';
+        const TODAY_UPDATE_DATE = '2026-12-15';
+        const YESTERDAY_UPDATE_DATE = '2026-12-14';
         const UPDATE_CHANGELOG_ENTRIES = [
+            {
+                date: '2026-12-15',
+                title: 'Today & Yesterday Unified Changelog & Patch Hub (v3.2)',
+                category: 'Platform Update',
+                borderClass: 'border-cyan-500/40',
+                iconBgClass: 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400',
+                badgeClass: 'bg-cyan-500/20 text-cyan-300',
+                icon: 'fa-newspaper',
+                desc: 'Redesigned the Updates page to highlight both Today (December 15) and Yesterday (December 14) side-by-side with clear day badges and quick-launch buttons.',
+                actionLabel: 'Play Cyber Stacker',
+                actionBtnClass: 'bg-cyan-600 hover:bg-cyan-500',
+                gameId: 'stacker'
+            },
+            {
+                date: '2026-12-15',
+                title: 'Zero-Freeze Chess Bot Iterative Deepening & Instant Undo',
+                category: 'Board Games',
+                borderClass: 'border-indigo-500/40',
+                iconBgClass: 'bg-indigo-500/15 border-indigo-500/30 text-indigo-400',
+                badgeClass: 'bg-indigo-500/20 text-indigo-300',
+                icon: 'fa-chess-knight',
+                desc: 'Upgraded Chess Hard-mode AI with time-sliced iterative deepening (95ms budget) and instant session cancellation when clicking Undo or Resign.',
+                actionLabel: 'Play Chess',
+                actionBtnClass: 'bg-indigo-600 hover:bg-indigo-500',
+                gameId: 'chess'
+            },
+            {
+                date: '2026-12-15',
+                title: 'Touchscreen Swipe Calibration & 2048 Neon Gesture Tuning',
+                category: 'Controls',
+                borderClass: 'border-emerald-500/40',
+                iconBgClass: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
+                badgeClass: 'bg-emerald-500/20 text-emerald-300',
+                icon: 'fa-hand-pointer',
+                desc: 'Improved touch-swipe responsiveness across 2048 Neon, Neon Snake, and canvas arcade cabinets so quick flicks register cleanly without page scroll.',
+                actionLabel: 'Play 2048 Neon',
+                actionBtnClass: 'bg-emerald-600 hover:bg-emerald-500',
+                gameId: '2048'
+            },
+            {
+                date: '2026-12-14',
+                title: 'Chess Live Algebraic Move Tracker & Material Advantage HUD',
+                category: 'Board Games',
+                borderClass: 'border-purple-500/35',
+                iconBgClass: 'bg-purple-500/15 border-purple-500/30 text-purple-400',
+                badgeClass: 'bg-purple-500/20 text-purple-300',
+                icon: 'fa-list-ol',
+                desc: 'Added a real-time scrolling move history list alongside captured piece tallies and net material advantage badges (+1, +3, +9) during Chess matches.',
+                actionLabel: 'Play Chess',
+                actionBtnClass: 'bg-purple-600 hover:bg-purple-500',
+                gameId: 'chess'
+            },
+            {
+                date: '2026-12-14',
+                title: 'Neon Breakout Keyboard Precision & Paddle Speed Polish',
+                category: 'Arcade & Action',
+                borderClass: 'border-pink-500/35',
+                iconBgClass: 'bg-pink-500/15 border-pink-500/30 text-pink-400',
+                badgeClass: 'bg-pink-500/20 text-pink-300',
+                icon: 'fa-table-columns',
+                desc: 'Smoothed out Left/Right Arrow and A/D paddle acceleration in Neon Breakout to match mouse and touchscreen pointer tracking.',
+                actionLabel: 'Play Neon Breakout',
+                actionBtnClass: 'bg-pink-600 hover:bg-pink-500',
+                gameId: 'breakout'
+            },
+            {
+                date: '2026-12-14',
+                title: 'Theater Fullscreen Mode & Automatic Rulebook Panels',
+                category: 'UI & Quality of Life',
+                borderClass: 'border-amber-500/35',
+                iconBgClass: 'bg-amber-500/15 border-amber-500/30 text-amber-400',
+                badgeClass: 'bg-amber-500/20 text-amber-300',
+                icon: 'fa-expand',
+                desc: 'Expanded every game stage with a dedicated Theater Fullscreen button and placed full official rules and controls directly beneath Related Games.',
+                actionLabel: 'Play Neon Invaders',
+                actionBtnClass: 'bg-amber-600 hover:bg-amber-500',
+                gameId: 'invaders'
+            },
+            {
+                date: '2026-12-13',
+                title: 'Classic Minesweeper Detonation & Wrong-Flag Animations',
+                category: 'Puzzle & Brain',
+                borderClass: 'border-rose-500/35',
+                iconBgClass: 'bg-rose-500/15 border-rose-500/30 text-rose-400',
+                badgeClass: 'bg-rose-500/20 text-rose-300',
+                icon: 'fa-bomb',
+                desc: 'Added staggered plasma mine detonation reveals, fatal tile flash effects, and wrong-flag shake indicators alongside a mobile Dig/Flag toggle.',
+                actionLabel: 'Play Cyber Minesweeper',
+                actionBtnClass: 'bg-rose-600 hover:bg-rose-500',
+                gameId: 'minesweeper'
+            },
+            {
+                date: '2026-12-13',
+                title: 'Neon Football 3D Drive Timer & Multi-Theme Gridiron Switcher',
+                category: 'Arcade & Action',
+                borderClass: 'border-emerald-500/35',
+                iconBgClass: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
+                badgeClass: 'bg-emerald-500/20 text-emerald-300',
+                icon: 'fa-football',
+                desc: 'Added +8s touchdown clock bonuses, progressive defender speed scaling across drives, and instant C-key switching between Cyber Turf, Midnight Grid, and Solar Arena.',
+                actionLabel: 'Play Neon Football',
+                actionBtnClass: 'bg-emerald-600 hover:bg-emerald-500',
+                gameId: 'football'
+            },
+            {
+                date: '2026-12-13',
+                title: 'Dedicated Device Input Setup & Touchscreen Button Scaling',
+                category: 'Accessibility',
+                borderClass: 'border-cyan-500/35',
+                iconBgClass: 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400',
+                badgeClass: 'bg-cyan-500/20 text-cyan-300',
+                icon: 'fa-sliders',
+                desc: 'Introduced the Change Device selector in the top bar so players can switch between Cursor/Keyboard and Touchscreen layouts with enlarged tap targets anytime.',
+                actionLabel: 'Play Cyber Stacker',
+                actionBtnClass: 'bg-cyan-600 hover:bg-cyan-500',
+                gameId: 'stacker'
+            },
             {
                 date: '2026-12-12',
                 title: 'Chess Hard Bot Upgrade, Quiescence Search & Opening Book',
@@ -1223,7 +1412,7 @@
                 iconBgClass: 'bg-indigo-500/15 border-indigo-500/30 text-indigo-400',
                 badgeClass: 'bg-indigo-500/20 text-indigo-300',
                 icon: 'fa-chess-knight',
-                desc: 'Hard mode now evaluates bishop pairs, center control, and capture extensions with a 30-second move watchdog, varied classical openings, and a new Resign match button.',
+                desc: 'Hard mode now evaluates bishop pairs, center control, and capture extensions with varied classical openings and a Resign match button.',
                 actionLabel: 'Play Chess',
                 actionBtnClass: 'bg-indigo-600 hover:bg-indigo-500',
                 gameId: 'chess'
@@ -1240,32 +1429,6 @@
                 actionLabel: 'Play Euchre',
                 actionBtnClass: 'bg-emerald-600 hover:bg-emerald-500',
                 gameId: 'euchre'
-            },
-            {
-                date: '2026-12-12',
-                title: 'Streamlined Arcade Spotlight & Faster Game Switching',
-                category: 'UI & Performance',
-                borderClass: 'border-cyan-500/30',
-                iconBgClass: 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400',
-                badgeClass: 'bg-cyan-500/20 text-cyan-300',
-                icon: 'fa-bolt',
-                desc: 'Refined the featured spotlight selector, cleaned up navigation timers, and improved instant transitions between arcade cabinets and full-page views.',
-                actionLabel: 'Play Cyber Stacker',
-                actionBtnClass: 'bg-cyan-600 hover:bg-cyan-500',
-                gameId: 'stacker'
-            },
-            {
-                date: '2026-12-12',
-                title: 'Touchscreen & Keyboard Mode Calibration Polish',
-                category: 'Controls',
-                borderClass: 'border-amber-500/30',
-                iconBgClass: 'bg-amber-500/15 border-amber-500/30 text-amber-400',
-                badgeClass: 'bg-amber-500/20 text-amber-300',
-                icon: 'fa-sliders',
-                desc: 'Enhanced responsive D-Pad controls, swipe detection on canvas cabinets, and quick device switching directly from the top navigation bar.',
-                actionLabel: 'Play Neon Snake',
-                actionBtnClass: 'bg-amber-600 hover:bg-amber-500',
-                gameId: 'snake'
             },
             {
                 date: '2026-12-11',
@@ -1294,32 +1457,6 @@
                 gameId: 'chess'
             },
             {
-                date: '2026-12-11',
-                title: 'Adaptive Touchscreen & Swipe Gesture Enhancements',
-                category: 'Controls',
-                borderClass: 'border-cyan-500/30',
-                iconBgClass: 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400',
-                badgeClass: 'bg-cyan-500/20 text-cyan-300',
-                icon: 'fa-hand-pointer',
-                desc: 'Switch seamlessly between Cursor/Keyboard and Touchscreen modes anytime from the header, featuring enlarged tap targets and direct canvas swipe gestures.',
-                actionLabel: 'Play 2048 Neon',
-                actionBtnClass: 'bg-cyan-600 hover:bg-cyan-500',
-                gameId: '2048'
-            },
-            {
-                date: '2026-12-11',
-                title: 'Theater Fullscreen Mode & Related Games Recommendations',
-                category: 'UI & Quality of Life',
-                borderClass: 'border-amber-500/30',
-                iconBgClass: 'bg-amber-500/15 border-amber-500/30 text-amber-400',
-                badgeClass: 'bg-amber-500/20 text-amber-300',
-                icon: 'fa-expand',
-                desc: 'Expand any arcade cabinet into distraction-free theater fullscreen mode and discover similar titles right below every game stage.',
-                actionLabel: 'Play Cyber Stacker',
-                actionBtnClass: 'bg-amber-600 hover:bg-amber-500',
-                gameId: 'stacker'
-            },
-            {
                 date: '2026-12-09',
                 title: 'New Mini-Game: Cyber Bastion Central Laser Defense',
                 category: 'New Game',
@@ -1344,32 +1481,6 @@
                 actionLabel: 'Play Neon Football',
                 actionBtnClass: 'bg-cyan-600 hover:bg-cyan-500',
                 gameId: 'football'
-            },
-            {
-                date: '2026-12-09',
-                title: 'Euchre Two-Round Bidding, Dealer Discard & Going Alone',
-                category: 'Cards & Strategy',
-                borderClass: 'border-emerald-500/30',
-                iconBgClass: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
-                badgeClass: 'bg-emerald-500/20 text-emerald-300',
-                icon: 'fa-spade',
-                desc: 'Full Euchre table rules are live: order up the kitty card or call trump in Round 2, discard as dealer, or Go Alone for a 4-point sweep.',
-                actionLabel: 'Play Euchre',
-                actionBtnClass: 'bg-emerald-600 hover:bg-emerald-500',
-                gameId: 'euchre'
-            },
-            {
-                date: '2026-12-09',
-                title: 'Classic Cyber Minesweeper Chain-Reveal & Flag Verification',
-                category: 'Puzzle',
-                borderClass: 'border-rose-500/30',
-                iconBgClass: 'bg-rose-500/15 border-rose-500/30 text-rose-400',
-                badgeClass: 'bg-rose-500/20 text-rose-300',
-                icon: 'fa-bomb',
-                desc: 'Detonating a plasma mine triggers an authentic chain-reaction reveal of all remaining mines and highlights misplaced flags.',
-                actionLabel: 'Play Minesweeper',
-                actionBtnClass: 'bg-rose-600 hover:bg-rose-500',
-                gameId: 'minesweeper'
             }
         ];
 
@@ -2301,7 +2412,7 @@
         }
 
         function hideAllMainViews() {
-            ['arcadeHomeView', 'gamePageView', 'updatesPageView', 'announcementsPageView', 'statsPageView', 'authPageView'].forEach(id => {
+            ['arcadeHomeView', 'gamePageView', 'updatesPageView', 'pastUpdatesPageView', 'pastUpdateDayPageView', 'announcementsPageView', 'statsPageView', 'authPageView'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.classList.add('hidden');
             });
@@ -2344,7 +2455,7 @@
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2 mb-1">
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300">${a.badge}</span>
+                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">${a.badge}</span>
                             <span class="text-xs text-gray-400 font-semibold">${a.date}</span>
                         </div>
                         <p class="text-xs sm:text-sm text-gray-200 leading-relaxed">${a.html}</p>
@@ -2362,56 +2473,88 @@
             const page = document.getElementById('announcementsPageView');
             if (page) page.classList.remove('hidden');
             jumpToPageTop();
+            playSFX('click');
         }
 
         function closeAnnouncementsPage() {
             switchCategory(state.category || 'all');
         }
 
-        function renderUpdatesPage() {
-            const container = document.getElementById('updatesFeedContainer');
-            const heading = document.getElementById('updatesFeedHeading');
-            const btn = document.getElementById('togglePastUpdatesBtn');
-            const btnLabel = document.getElementById('togglePastUpdatesLabel');
-            if (!container) return;
-
-            const showingPast = Boolean(state.showPastUpdates);
-
-            if (btnLabel) {
-                btnLabel.textContent = showingPast ? 'Latest Updates' : 'Past Updates';
+        const UPDATES_DAY_METADATA = {
+            '2026-12-15': {
+                tag: 'TODAY',
+                fullDate: 'Tuesday, December 15, 2026',
+                pastDateLabel: 'December 15, 2026',
+                shortDate: 'Today • Dec 15',
+                headerWrapClass: 'bg-cyan-950/40 border-cyan-500/35',
+                tagBadgeClass: 'bg-cyan-500 text-slate-950',
+                countClass: 'text-cyan-300',
+                cardBadgeClass: 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+            },
+            '2026-12-14': {
+                tag: 'YESTERDAY',
+                fullDate: 'Monday, December 14, 2026',
+                pastDateLabel: 'December 14, 2026',
+                shortDate: 'Dec 14, 2026',
+                headerWrapClass: 'bg-indigo-950/40 border-indigo-500/35',
+                tagBadgeClass: 'bg-indigo-500 text-white',
+                countClass: 'text-indigo-300',
+                cardBadgeClass: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40'
+            },
+            '2026-12-13': {
+                tag: 'DEC 13',
+                fullDate: 'Sunday, December 13, 2026',
+                pastDateLabel: 'December 13, 2026',
+                shortDate: 'Dec 13, 2026',
+                headerWrapClass: 'bg-purple-950/40 border-purple-500/35',
+                tagBadgeClass: 'bg-purple-500 text-white',
+                countClass: 'text-purple-300',
+                cardBadgeClass: 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
+            },
+            '2026-12-12': {
+                tag: 'DEC 12',
+                fullDate: 'Saturday, December 12, 2026',
+                pastDateLabel: 'December 12, 2026',
+                shortDate: 'Dec 12, 2026',
+                headerWrapClass: 'bg-emerald-950/35 border-emerald-500/30',
+                tagBadgeClass: 'bg-emerald-500 text-slate-950',
+                countClass: 'text-emerald-300',
+                cardBadgeClass: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+            },
+            '2026-12-11': {
+                tag: 'DEC 11',
+                fullDate: 'Friday, December 11, 2026',
+                pastDateLabel: 'December 11, 2026',
+                shortDate: 'Dec 11, 2026',
+                headerWrapClass: 'bg-amber-950/35 border-amber-500/30',
+                tagBadgeClass: 'bg-amber-500 text-slate-950',
+                countClass: 'text-amber-300',
+                cardBadgeClass: 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+            },
+            '2026-12-09': {
+                tag: 'DEC 9',
+                fullDate: 'Wednesday, December 9, 2026',
+                pastDateLabel: 'December 9, 2026',
+                shortDate: 'Dec 9, 2026',
+                headerWrapClass: 'bg-slate-900/80 border-gray-700/80',
+                tagBadgeClass: 'bg-gray-700 text-gray-100',
+                countClass: 'text-gray-300',
+                cardBadgeClass: 'bg-white/5 text-gray-300 border border-white/10'
             }
-            if (btn) {
-                btn.className = showingPast
-                    ? 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 border border-cyan-300 text-white text-xs sm:text-sm font-bold shadow-lg transition-all'
-                    : 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#16162e] hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-300 hover:text-white text-xs sm:text-sm font-bold transition-all';
-            }
-            if (heading) {
-                heading.textContent = showingPast
-                    ? 'All Past Updates Archive (December 9 – December 11, 2026)'
-                    : 'December 12, 2026 — Patch v3.0 (Today)';
-            }
+        };
 
-            const entriesToShow = showingPast
-                ? UPDATE_CHANGELOG_ENTRIES.filter(entry => entry.date !== TODAY_UPDATE_DATE)
-                : UPDATE_CHANGELOG_ENTRIES.filter(entry => entry.date === TODAY_UPDATE_DATE);
-
-            const formatReleaseDate = isoDate => {
-                if (isoDate === '2026-12-11') return 'December 11, 2026';
-                if (isoDate === '2026-12-09') return 'December 9, 2026';
-                return isoDate;
-            };
-
-            container.innerHTML = entriesToShow.map(entry => `
-                <div class="bg-[#121225] border ${entry.borderClass} rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        function buildUpdateDaySectionsHTML(datesList, isPastArchive = false) {
+            const renderEntryCard = (entry, dayBadgeText = '', dayBadgeClass = '') => `
+                <div class="bg-[#121225] border ${entry.borderClass} rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
                     <div class="flex items-start gap-4">
                         <div class="w-11 h-11 rounded-xl border ${entry.iconBgClass} flex items-center justify-center shrink-0 text-lg">
                             <i class="fa-solid ${entry.icon}"></i>
                         </div>
                         <div>
                             <div class="flex flex-wrap items-center gap-2 mb-1">
+                                ${dayBadgeText ? `<span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${dayBadgeClass}">${dayBadgeText}</span>` : ''}
                                 <h4 class="font-bold text-white text-base">${entry.title}</h4>
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${entry.badgeClass}">${entry.category}</span>
-                                ${showingPast ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/5 text-gray-400 border border-white/10">${formatReleaseDate(entry.date)}</span>` : ''}
                             </div>
                             <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">${entry.desc}</p>
                         </div>
@@ -2422,7 +2565,141 @@
                         </button>
                     ` : ''}
                 </div>
-            `).join('');
+            `;
+
+            return datesList.map(isoDate => {
+                const entriesForDay = UPDATE_CHANGELOG_ENTRIES.filter(e => e.date === isoDate);
+                const meta = UPDATES_DAY_METADATA[isoDate] || {
+                    tag: isoDate,
+                    fullDate: isoDate,
+                    pastDateLabel: isoDate,
+                    shortDate: isoDate,
+                    headerWrapClass: 'bg-slate-900/80 border-gray-800',
+                    tagBadgeClass: 'bg-gray-700 text-gray-200',
+                    countClass: 'text-gray-400',
+                    cardBadgeClass: 'bg-white/5 text-gray-300 border border-white/10'
+                };
+                const headingDateText = isPastArchive ? (meta.pastDateLabel || meta.fullDate) : meta.fullDate;
+
+                return `
+                    <section class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border rounded-xl px-4 py-3 ${meta.headerWrapClass}">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider ${meta.tagBadgeClass}">${meta.tag}</span>
+                                <h4 class="text-sm sm:text-base font-extrabold text-white font-display">${headingDateText}</h4>
+                            </div>
+                            <span class="text-xs font-bold ${meta.countClass}">${entriesForDay.length} ${entriesForDay.length === 1 ? 'Update' : 'Updates'}</span>
+                        </div>
+                        <div class="space-y-4">
+                            ${entriesForDay.map(entry => renderEntryCard(entry, meta.shortDate, meta.cardBadgeClass)).join('')}
+                        </div>
+                    </section>
+                `;
+            }).join('');
+        }
+
+        function renderUpdatesPage() {
+            const container = document.getElementById('updatesFeedContainer');
+            const heading = document.getElementById('updatesFeedHeading');
+            if (!container) return;
+
+            if (heading) {
+                heading.textContent = "Today's Updates — Tuesday, December 15, 2026";
+            }
+
+            const todayDates = [...new Set(UPDATE_CHANGELOG_ENTRIES.map(e => e.date))]
+                .filter(d => d === TODAY_UPDATE_DATE)
+                .sort((a, b) => b.localeCompare(a));
+
+            container.innerHTML = buildUpdateDaySectionsHTML(todayDates, false);
+        }
+
+        function renderPastUpdatesPage() {
+            const container = document.getElementById('pastUpdatesFeedContainer');
+            if (!container) return;
+
+            const pastDates = [...new Set(UPDATE_CHANGELOG_ENTRIES.map(e => e.date))]
+                .filter(d => d !== TODAY_UPDATE_DATE)
+                .sort((a, b) => b.localeCompare(a));
+
+            container.innerHTML = pastDates.map(isoDate => {
+                const count = UPDATE_CHANGELOG_ENTRIES.filter(e => e.date === isoDate).length;
+                const meta = UPDATES_DAY_METADATA[isoDate] || {
+                    tag: isoDate,
+                    fullDate: isoDate,
+                    pastDateLabel: isoDate,
+                    shortDate: isoDate,
+                    headerWrapClass: 'bg-slate-900/80 border-gray-800',
+                    tagBadgeClass: 'bg-gray-700 text-gray-200',
+                    countClass: 'text-gray-400'
+                };
+                const dateLabel = meta.pastDateLabel || meta.fullDate;
+                return `
+                    <button type="button" onclick="openPastUpdateDayPage('${isoDate}')" class="group text-left bg-[#121225] hover:bg-[#181833] border border-purple-500/35 hover:border-cyan-400/60 rounded-2xl p-5 flex items-center justify-between gap-4 shadow-lg transition-all hover:-translate-y-0.5">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${meta.tagBadgeClass}">${meta.tag}</span>
+                                <span class="text-xs font-bold ${meta.countClass}">${count} ${count === 1 ? 'Update' : 'Updates'}</span>
+                            </div>
+                            <div class="text-base sm:text-lg font-extrabold text-white font-display group-hover:text-cyan-300 transition-colors">
+                                ${dateLabel}
+                            </div>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-300 group-hover:bg-cyan-500/20 group-hover:border-cyan-400 group-hover:text-cyan-300 flex items-center justify-center shrink-0 transition-all">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function openPastUpdateDayPage(isoDate) {
+            if (!isoDate || isoDate === TODAY_UPDATE_DATE) return;
+            cleanupActiveGame();
+            hideAllMainViews();
+
+            const meta = UPDATES_DAY_METADATA[isoDate] || {
+                tag: isoDate,
+                fullDate: isoDate,
+                pastDateLabel: isoDate
+            };
+            const dateLabel = meta.pastDateLabel || meta.fullDate;
+            const titleEl = document.getElementById('pastUpdateDayTitle');
+            const badgeEl = document.getElementById('pastUpdateDayBadge');
+            const feedEl = document.getElementById('pastUpdateDayFeedContainer');
+
+            if (titleEl) titleEl.textContent = dateLabel;
+            if (badgeEl) badgeEl.innerHTML = `<i class="fa-solid fa-calendar-day mr-1.5"></i>${dateLabel}`;
+            if (feedEl) feedEl.innerHTML = buildUpdateDaySectionsHTML([isoDate], true);
+
+            const page = document.getElementById('pastUpdateDayPageView');
+            if (page) page.classList.remove('hidden');
+            jumpToPageTop();
+            playSFX('click');
+        }
+
+        function openUpdatesPage() {
+            cleanupActiveGame();
+            hideAllMainViews();
+            renderUpdatesPage();
+            const page = document.getElementById('updatesPageView');
+            if (page) page.classList.remove('hidden');
+            jumpToPageTop();
+            playSFX('click');
+        }
+
+        function openPastUpdatesPage() {
+            cleanupActiveGame();
+            hideAllMainViews();
+            renderPastUpdatesPage();
+            const page = document.getElementById('pastUpdatesPageView');
+            if (page) page.classList.remove('hidden');
+            jumpToPageTop();
+            playSFX('click');
+        }
+
+        function closeUpdatesPage() {
+            switchCategory(state.category || 'all');
         }
 
         function togglePastUpdatesView() {
@@ -2431,67 +2708,65 @@
             playSFX('click');
         }
 
-        function openUpdatesPage() {
-            cleanupActiveGame();
-            hideAllMainViews();
-            state.showPastUpdates = false;
-            renderUpdatesPage();
-            const page = document.getElementById('updatesPageView');
-            if (page) page.classList.remove('hidden');
-            jumpToPageTop();
-        }
-
-        function closeUpdatesPage() {
-            switchCategory(state.category || 'all');
-        }
-
         function renderStatsPage() {
             const body = document.getElementById('statsPageBody');
             if (!body) return;
 
             evaluateBadges();
-            const gamesTried = Object.keys(state.playsByGame).length;
-            const totalBest = Object.values(state.highScores).reduce((sum, v) => sum + (Number(v) || 0), 0);
+            const gamesTriedCount = Object.keys(state.playsByGame).length;
+            const totalHighScore = Object.values(state.highScores).reduce((sum, val) => sum + (Number(val) || 0), 0);
 
             body.innerHTML = `
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="bg-[#121225] border border-indigo-500/30 rounded-2xl p-5">
-                        <div class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Total Plays</div>
-                        <div class="text-2xl sm:text-3xl font-black text-cyan-400 font-display">${state.totalPlays}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-[#121225] border border-indigo-500/30 rounded-2xl p-5 flex items-center gap-4 shadow-lg">
+                        <div class="w-12 h-12 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-black text-white font-display">${state.totalPlays}</div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-gray-400">Total Sessions Played</div>
+                        </div>
                     </div>
-                    <div class="bg-[#121225] border border-indigo-500/30 rounded-2xl p-5">
-                        <div class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Games Tried</div>
-                        <div class="text-2xl sm:text-3xl font-black text-emerald-400 font-display">${gamesTried} / ${GAMES.length}</div>
+                    <div class="bg-[#121225] border border-indigo-500/30 rounded-2xl p-5 flex items-center gap-4 shadow-lg">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-compass"></i>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-black text-white font-display">${gamesTriedCount} / ${GAMES.length}</div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-gray-400">Titles Explored</div>
+                        </div>
                     </div>
-                    <div class="bg-[#121225] border border-indigo-500/30 rounded-2xl p-5">
-                        <div class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Badges Unlocked</div>
-                        <div class="text-2xl sm:text-3xl font-black text-yellow-400 font-display">${state.unlockedBadges.length} / ${BADGES.length}</div>
-                    </div>
-                    <div class="bg-[#121225] border border-indigo-500/30 rounded-2xl p-5">
-                        <div class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Combined Best</div>
-                        <div class="text-2xl sm:text-3xl font-black text-pink-400 font-display">${totalBest.toLocaleString()}</div>
+                    <div class="bg-[#121225] border border-indigo-500/30 rounded-2xl p-5 flex items-center gap-4 shadow-lg">
+                        <div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-black text-amber-400 font-display">${totalHighScore.toLocaleString()}</div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-gray-400">Combined Best Score</div>
+                        </div>
                     </div>
                 </div>
 
                 <div>
-                    <h3 class="text-lg font-extrabold text-white font-display mb-4 flex items-center gap-2">
-                        <i class="fa-solid fa-award text-yellow-400"></i>
-                        <span>Achievements & Badges</span>
-                    </h3>
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-extrabold text-white font-display">
+                            <i class="fa-solid fa-award text-yellow-400 mr-2"></i>Unlocked Badges (${state.unlockedBadges.length}/${BADGES.length})
+                        </h3>
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         ${BADGES.map(b => {
                             const unlocked = state.unlockedBadges.includes(b.id);
                             return `
-                                <div class="rounded-2xl p-4 border flex items-start gap-3.5 transition-all ${unlocked ? 'bg-gradient-to-br from-indigo-950/80 to-[#14142b] border-yellow-400/50 shadow-lg' : 'bg-[#0e0e1c] border-gray-800/80 opacity-60'}">
-                                    <div class="w-11 h-11 rounded-xl flex items-center justify-center text-lg shrink-0 ${unlocked ? 'bg-yellow-400/20 text-yellow-300 border border-yellow-400/40' : 'bg-gray-800 text-gray-500'}">
+                                <div class="rounded-2xl p-4 border flex items-start gap-3.5 transition-all ${unlocked ? 'bg-[#15152e] border-amber-400/50 shadow-lg' : 'bg-[#0d0d1c] border-gray-800/80 opacity-55'}">
+                                    <div class="w-11 h-11 rounded-xl flex items-center justify-center text-lg shrink-0 ${unlocked ? 'bg-amber-500/20 border border-amber-400/40 text-amber-300' : 'bg-gray-800 text-gray-500'}">
                                         <i class="fa-solid ${b.icon}"></i>
                                     </div>
                                     <div>
                                         <div class="flex items-center gap-2">
                                             <h4 class="font-bold text-sm text-white">${b.title}</h4>
-                                            ${unlocked ? '<span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-yellow-400/20 text-yellow-300">Unlocked</span>' : ''}
+                                            ${unlocked ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-emerald-500/20 text-emerald-300">Unlocked</span>' : ''}
                                         </div>
-                                        <p class="text-xs text-gray-400 mt-1 leading-relaxed">${b.desc}</p>
+                                        <p class="text-xs text-gray-400 mt-0.5 leading-relaxed">${b.desc}</p>
                                     </div>
                                 </div>
                             `;
@@ -2500,28 +2775,27 @@
                 </div>
 
                 <div>
-                    <h3 class="text-lg font-extrabold text-white font-display mb-4 flex items-center gap-2">
-                        <i class="fa-solid fa-ranking-star text-cyan-400"></i>
-                        <span>Game Records & High Scores</span>
+                    <h3 class="text-lg font-extrabold text-white font-display mb-4">
+                        <i class="fa-solid fa-ranking-star text-cyan-400 mr-2"></i>Personal Best Records
                     </h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         ${GAMES.map(g => {
                             const best = state.highScores[g.id] || 0;
                             const plays = state.playsByGame[g.id] || 0;
                             return `
-                                <div onclick="openGameFromHomeCard('${g.id}')" class="cursor-pointer bg-[#121225] hover:bg-[#181834] border border-gray-800 hover:border-cyan-500/50 rounded-xl p-4 flex items-center justify-between gap-3 transition-all">
+                                <div onclick="openGameFromHomeCard('${g.id}')" class="cursor-pointer bg-[#121225] hover:bg-[#171733] border border-gray-800 hover:border-indigo-500/50 rounded-xl p-3.5 flex items-center justify-between gap-3 transition-all">
                                     <div class="flex items-center gap-3 min-w-0">
                                         <div class="w-9 h-9 rounded-lg bg-gradient-to-br ${g.color} flex items-center justify-center text-white text-sm shrink-0">
                                             ${renderGameIconMarkup(g, 'w-4 h-4')}
                                         </div>
                                         <div class="truncate">
-                                            <div class="font-bold text-sm text-white truncate">${g.title}</div>
+                                            <div class="text-xs font-extrabold text-white truncate">${g.title}</div>
                                             <div class="text-[11px] text-gray-400">${plays} ${plays === 1 ? 'play' : 'plays'}</div>
                                         </div>
                                     </div>
                                     <div class="text-right shrink-0">
                                         <div class="text-xs font-black font-mono text-amber-400">${best.toLocaleString()}</div>
-                                        <div class="text-[10px] text-cyan-400 font-bold">Play →</div>
+                                        <div class="text-[10px] text-gray-500 uppercase">Best</div>
                                     </div>
                                 </div>
                             `;
@@ -4224,34 +4498,38 @@
 
             function render() {
                 container.innerHTML = `
-                    <div id="g2048-wrap" class="flex flex-col items-center gap-4" style="touch-action:none;">
-                        <div class="grid grid-cols-4 gap-2.5 bg-[#0a0a16] p-3.5 rounded-2xl border border-indigo-500/30 shadow-2xl">
-                            ${grid.flat().map(val => {
+                    <div class="flex flex-col items-center gap-4 select-none">
+                        <div
+                            id="grid2048Board"
+                            class="grid grid-cols-4 gap-2.5 bg-[#0a0a16] p-3.5 rounded-2xl border border-indigo-500/30 shadow-2xl touch-none"
+                        >
+                            ${grid.map(row => row.map(val => {
                                 const cls = TILE_COLORS[val] || 'bg-amber-400 text-black border-white';
+                                const sizeCls = val >= 1024 ? 'text-lg sm:text-xl' : val >= 128 ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl';
                                 return `
-                                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-2 flex items-center justify-center font-black text-xl sm:text-2xl font-display transition-all ${cls}">
+                                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-2 flex items-center justify-center font-black font-display transition-all ${cls} ${sizeCls}">
                                         ${val || ''}
                                     </div>
                                 `;
-                            }).join('')}
+                            }).join('')).join('')}
                         </div>
                         <div class="grid grid-cols-3 gap-2 w-44">
                             <div></div>
-                            <button data-m2048="UP" class="h-11 rounded-xl bg-[#181834] hover:bg-indigo-600 border border-indigo-500/30 text-white font-bold"><i class="fa-solid fa-chevron-up"></i></button>
+                            <button type="button" data-dir2048="UP" class="touch-key-btn h-11 rounded-xl bg-[#181834] hover:bg-indigo-600 border border-indigo-500/30 text-white font-bold flex items-center justify-center"><i class="fa-solid fa-chevron-up"></i></button>
                             <div></div>
-                            <button data-m2048="LEFT" class="h-11 rounded-xl bg-[#181834] hover:bg-indigo-600 border border-indigo-500/30 text-white font-bold"><i class="fa-solid fa-chevron-left"></i></button>
-                            <button data-m2048="DOWN" class="h-11 rounded-xl bg-[#181834] hover:bg-indigo-600 border border-indigo-500/30 text-white font-bold"><i class="fa-solid fa-chevron-down"></i></button>
-                            <button data-m2048="RIGHT" class="h-11 rounded-xl bg-[#181834] hover:bg-indigo-600 border border-indigo-500/30 text-white font-bold"><i class="fa-solid fa-chevron-right"></i></button>
+                            <button type="button" data-dir2048="LEFT" class="touch-key-btn h-11 rounded-xl bg-[#181834] hover:bg-indigo-600 border border-indigo-500/30 text-white font-bold flex items-center justify-center"><i class="fa-solid fa-chevron-left"></i></button>
+                            <button type="button" data-dir2048="DOWN" class="touch-key-btn h-11 rounded-xl bg-[#181834] hover:bg-indigo-600 border border-indigo-500/30 text-white font-bold flex items-center justify-center"><i class="fa-solid fa-chevron-down"></i></button>
+                            <button type="button" data-dir2048="RIGHT" class="touch-key-btn h-11 rounded-xl bg-[#181834] hover:bg-indigo-600 border border-indigo-500/30 text-white font-bold flex items-center justify-center"><i class="fa-solid fa-chevron-right"></i></button>
                         </div>
                     </div>
                 `;
-                const wrap = document.getElementById('g2048-wrap');
-                if (wrap) {
-                    wrap.addEventListener('touchstart', onTouchStart, { passive: true });
-                    wrap.addEventListener('touchend', onTouchEnd, { passive: true });
+                const boardEl = document.getElementById('grid2048Board');
+                if (boardEl) {
+                    boardEl.addEventListener('touchstart', onTouchStart, { passive: true });
+                    boardEl.addEventListener('touchend', onTouchEnd, { passive: true });
                 }
-                container.querySelectorAll('button[data-m2048]').forEach(btn => {
-                    btn.onclick = () => move(btn.getAttribute('data-m2048'));
+                container.querySelectorAll('button[data-dir2048]').forEach(btn => {
+                    btn.onclick = () => move(btn.getAttribute('data-dir2048'));
                 });
             }
 
@@ -4268,18 +4546,19 @@
         // --- 8. GUESSER (5-LETTER WORD DEDUCTION) ---
         function createWordGuessGame(container) {
             const WORDS = [
-                'LASER', 'CYBER', 'NEXUS', 'PIXEL', 'ROBOT', 'DRONE', 'SPACE', 'ORBIT', 'PULSE', 'PRISM',
-                'SONIC', 'HYPER', 'FLAME', 'SPARK', 'STORM', 'BLAZE', 'FROST', 'GHOST', 'BRAVE', 'QUEST',
-                'CROWN', 'SWORD', 'SHIELD'.slice(0, 5), 'MAGIC', 'CHESS', 'CARDS', 'SCORE', 'LEVEL', 'POWER', 'TURBO',
-                'SOLAR', 'LUNAR', 'COMET', 'ALIEN', 'ASTRO', 'LOGIC', 'BRAIN', 'SMART', 'FLASH', 'STEEL'
-            ];
+                'LASER', 'PIXEL', 'CYBER', 'NEXUS', 'ROBOT', 'ORBIT', 'SOLAR', 'SONIC',
+                'QUEST', 'SHIFT', 'POWER', 'PULSE', 'DELTA', 'SPARK', 'FLAME', 'GHOST',
+                'VAULT', 'HYPER', 'DRONE', 'BLAZE', 'TURBO', 'MATRIX', 'CHESS', 'STACK'
+            ].filter(w => w.length === 5);
+
             const secret = WORDS[Math.floor(Math.random() * WORDS.length)];
             let guesses = [];
             let current = '';
             let over = false;
-            let note = 'Guess the 5-letter cyber word in 6 tries!';
+            let note = 'Guess the hidden 5-letter arcade word in 6 tries!';
+            const keyStatus = {};
 
-            function scoreGuess(guess) {
+            function evaluateGuess(guess) {
                 const res = Array(5).fill('absent');
                 const counts = {};
                 for (let i = 0; i < 5; i++) {
@@ -4306,22 +4585,33 @@
                     render();
                 } else if (k === 'ENTER') {
                     if (current.length < 5) {
-                        note = 'Need all 5 letters first!';
+                        note = 'Type all 5 letters before submitting!';
                         render();
                         return;
                     }
-                    const states = scoreGuess(current);
+                    const states = evaluateGuess(current);
                     guesses.push({ word: current, states });
-                    const solved = current === secret;
-                    current = '';
+                    for (let i = 0; i < 5; i++) {
+                        const ch = current[i];
+                        const st = states[i];
+                        if (st === 'correct') {
+                            keyStatus[ch] = 'bg-emerald-600 border-emerald-400 text-white';
+                        } else if (st === 'present' && !keyStatus[ch]?.includes('emerald')) {
+                            keyStatus[ch] = 'bg-amber-500 border-amber-300 text-black';
+                        } else if (!keyStatus[ch]) {
+                            keyStatus[ch] = 'bg-gray-800 border-gray-700 text-gray-500';
+                        }
+                    }
 
-                    if (solved) {
+                    const won = current === secret;
+                    current = '';
+                    if (won) {
                         over = true;
                         const pts = (7 - guesses.length) * 150;
                         recordScore('wordguess', pts);
                         playSFX('win');
                         render();
-                        triggerGameOver('WORD CRACKED!', `Solved "${secret}" in ${guesses.length}/6 tries (+${pts} pts)!`, true);
+                        triggerGameOver('WORD SOLVED!', `You cracked "${secret}" in ${guesses.length}/6 tries (+${pts} pts)!`, true);
                         return;
                     }
                     if (guesses.length >= 6) {
@@ -4332,7 +4622,7 @@
                         return;
                     }
                     playSFX('click');
-                    note = `${6 - guesses.length} guesses remaining`;
+                    note = `${6 - guesses.length} ${6 - guesses.length === 1 ? 'try' : 'tries'} remaining`;
                     render();
                 } else if (/^[A-Z]$/.test(k) && current.length < 5) {
                     current += k;
@@ -4342,6 +4632,7 @@
             }
 
             function onKey(e) {
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
                 if (e.key === 'Backspace') pressKey('BACK');
                 else if (e.key === 'Enter') pressKey('ENTER');
                 else if (/^[a-zA-Z]$/.test(e.key)) pressKey(e.key.toUpperCase());
@@ -4349,16 +4640,6 @@
             window.addEventListener('keydown', onKey);
 
             function render() {
-                const keyStatus = {};
-                guesses.forEach(g => {
-                    g.word.split('').forEach((ch, idx) => {
-                        const st = g.states[idx];
-                        if (st === 'correct') keyStatus[ch] = 'bg-emerald-600 border-emerald-400 text-white';
-                        else if (st === 'present' && !keyStatus[ch]?.includes('emerald')) keyStatus[ch] = 'bg-amber-500 border-amber-300 text-black';
-                        else if (!keyStatus[ch]) keyStatus[ch] = 'bg-gray-800 border-gray-700 text-gray-500';
-                    });
-                });
-
                 const rowsHtml = Array.from({ length: 6 }, (_, r) => {
                     const entry = guesses[r];
                     const isCurrent = r === guesses.length && !over;
@@ -4389,7 +4670,7 @@
                             ${kbRows.map(row => `
                                 <div class="flex justify-center gap-1 w-full">
                                     ${row.map(k => `
-                                        <button data-wgkey="${k}" class="touch-key-btn ${k.length > 1 ? 'px-2.5 text-[11px]' : 'w-8 sm:w-9 text-xs'} h-10 rounded-lg border font-extrabold transition-all ${keyStatus[k] || 'bg-[#181834] hover:bg-indigo-600 border-indigo-500/30 text-white'}">
+                                        <button type="button" data-wgkey="${k}" class="touch-key-btn ${k.length > 1 ? 'px-2.5 text-[11px]' : 'w-8 sm:w-9 text-xs'} h-10 rounded-lg border font-extrabold transition-all ${keyStatus[k] || 'bg-[#181834] hover:bg-indigo-600 border-indigo-500/30 text-white'}">
                                             ${k === 'BACK' ? '⌫' : k}
                                         </button>
                                     `).join('')}
@@ -5074,6 +5355,7 @@
             let setupStep = 'mode';        // 'mode' | 'difficulty' | 'color' | 'playing'
             let botTimeout = null;
             let botHardWatchdog = null;
+            let botThinkSessionId = 0;
             let overTimeout = null;
             let boardTheme = BOARD_THEMES[savedData.chessBoardTheme] ? savedData.chessBoardTheme : 'green';
             let pieceStyle = PIECE_STYLES[savedData.chessPieceStyle] ? savedData.chessPieceStyle : 'neo';
@@ -5331,8 +5613,17 @@
                 }
             }
 
+            let evalNodeCounter = 0;
+            function isBudgetExpired(deadline) {
+                evalNodeCounter++;
+                if ((evalNodeCounter & 63) === 0) {
+                    return performance.now() >= deadline;
+                }
+                return false;
+            }
+
             function minimax(chessObj, depth, alpha, beta, isMaximizing, useHardEval = false, deadline = Infinity) {
-                if (chessObj.game_over() || performance.now() >= deadline) {
+                if (chessObj.game_over() || isBudgetExpired(deadline)) {
                     return evaluateBoard(chessObj, useHardEval);
                 }
                 if (depth === 0) {
@@ -5342,7 +5633,7 @@
                 if (isMaximizing) {
                     let maxEval = -Infinity;
                     for (let i = 0; i < moves.length; i++) {
-                        if (performance.now() >= deadline) break;
+                        if (isBudgetExpired(deadline)) break;
                         chessObj.move(moves[i]);
                         const ev = minimax(chessObj, depth - 1, alpha, beta, false, useHardEval, deadline);
                         chessObj.undo();
@@ -5354,7 +5645,7 @@
                 } else {
                     let minEval = Infinity;
                     for (let i = 0; i < moves.length; i++) {
-                        if (performance.now() >= deadline) break;
+                        if (isBudgetExpired(deadline)) break;
                         chessObj.move(moves[i]);
                         const ev = minimax(chessObj, depth - 1, alpha, beta, true, useHardEval, deadline);
                         chessObj.undo();
@@ -5366,7 +5657,8 @@
                 }
             }
 
-            function pickBotMove(deadline = performance.now() + 29500) {
+            function pickBotMove(deadline = performance.now() + 90) {
+                evalNodeCounter = 0;
                 const candidateMoves = game.moves({ verbose: true });
                 if (!candidateMoves.length) return null;
 
@@ -5385,23 +5677,26 @@
                         const firstWhiteSan = history[0] || '';
                         bookPool = OPENING_VARIATIONS.b[firstWhiteSan] || OPENING_VARIATIONS.b.default;
                     }
-
-                    const validBookMoves = bookPool
+                    const legalBookMoves = bookPool
                         .map(san => candidateMoves.find(m => m.san === san))
                         .filter(Boolean);
 
-                    if (validBookMoves.length > 0) {
-                        const idx = openingBookIndex[botColor] % validBookMoves.length;
-                        openingBookIndex[botColor] = (openingBookIndex[botColor] + 1) % 997;
-                        chosenMove = validBookMoves[idx];
+                    if (legalBookMoves.length > 0) {
+                        const idx = openingBookIndex[botColor] % legalBookMoves.length;
+                        let pick = legalBookMoves[idx];
+                        if (pick.san === lastBotOpeningMoveByColor[botColor] && legalBookMoves.length > 1) {
+                            pick = legalBookMoves[(idx + 1) % legalBookMoves.length];
+                        }
+                        openingBookIndex[botColor] = (openingBookIndex[botColor] + 1) % legalBookMoves.length;
+                        chosenMove = pick;
                     }
                 }
 
                 if (!chosenMove) {
                     if (botDifficulty === 'easy') {
-                        const tactical = candidateMoves.filter(m => m.captured || m.san.includes('+'));
-                        if (tactical.length && Math.random() < 0.35) {
-                            chosenMove = tactical[Math.floor(Math.random() * tactical.length)];
+                        const captures = candidateMoves.filter(m => m.captured);
+                        if (captures.length > 0 && Math.random() < 0.35) {
+                            chosenMove = captures[Math.floor(Math.random() * captures.length)];
                         } else {
                             chosenMove = candidateMoves[Math.floor(Math.random() * candidateMoves.length)];
                         }
@@ -5409,42 +5704,11 @@
                         const isMax = botColor === 'w';
                         let bestVal = isMax ? -Infinity : Infinity;
                         let bestMoves = [];
-                        const ordered = orderMoves(candidateMoves);
-
-                        for (const mv of ordered) {
+                        for (const mv of orderMoves(candidateMoves)) {
                             if (performance.now() >= deadline) break;
                             game.move(mv);
-                            const val = minimax(game, 1, -Infinity, Infinity, !isMax, false, deadline) + (Math.random() * 14 - 7);
+                            const val = minimax(game, 1, -Infinity, Infinity, !isMax, false, deadline);
                             game.undo();
-
-                            if (isMax ? val > bestVal : val < bestVal) {
-                                bestVal = val;
-                                bestMoves = [mv];
-                            } else if (Math.abs(val - bestVal) < 6) {
-                                bestMoves.push(mv);
-                            }
-                        }
-                        chosenMove = bestMoves[Math.floor(Math.random() * bestMoves.length)] || ordered[0] || candidateMoves[0];
-                    } else {
-                        // Hard mode: Depth-3/4 Alpha-Beta with Quiescence capture extensions & 30-second max time cap
-                        const isMax = botColor === 'w';
-                        let bestVal = isMax ? -Infinity : Infinity;
-                        let bestMoves = [];
-                        const ordered = orderMoves(candidateMoves);
-                        const searchDepth = ordered.length <= 16 ? 3 : 2;
-
-                        for (const mv of ordered) {
-                            if (performance.now() >= deadline) break;
-                            game.move(mv);
-                            // Immediate checkmate detection
-                            if (game.in_checkmate()) {
-                                game.undo();
-                                chosenMove = mv;
-                                break;
-                            }
-                            const val = minimax(game, searchDepth, -Infinity, Infinity, !isMax, true, deadline);
-                            game.undo();
-
                             if (isMax ? val > bestVal : val < bestVal) {
                                 bestVal = val;
                                 bestMoves = [mv];
@@ -5452,6 +5716,49 @@
                                 bestMoves.push(mv);
                             }
                         }
+                        chosenMove = bestMoves.length
+                            ? bestMoves[Math.floor(Math.random() * bestMoves.length)]
+                            : candidateMoves[0];
+                    } else {
+                        // Hard mode: Time-sliced iterative deepening (max ~90ms) so UI never freezes
+                        const isMax = botColor === 'w';
+                        const ordered = orderMoves(candidateMoves);
+                        let bestMoves = [ordered[0]];
+
+                        for (let currentDepth = 1; currentDepth <= 3; currentDepth++) {
+                            if (performance.now() >= deadline) break;
+                            let depthBestVal = isMax ? -Infinity : Infinity;
+                            let depthBestMoves = [];
+                            let completedFullDepth = true;
+
+                            for (const mv of ordered) {
+                                if (performance.now() >= deadline) {
+                                    completedFullDepth = false;
+                                    break;
+                                }
+                                game.move(mv);
+                                if (game.in_checkmate()) {
+                                    game.undo();
+                                    chosenMove = mv;
+                                    break;
+                                }
+                                const val = minimax(game, currentDepth, -Infinity, Infinity, !isMax, true, deadline);
+                                game.undo();
+
+                                if (isMax ? val > depthBestVal : val < depthBestVal) {
+                                    depthBestVal = val;
+                                    depthBestMoves = [mv];
+                                } else if (val === depthBestVal) {
+                                    depthBestMoves.push(mv);
+                                }
+                            }
+
+                            if (chosenMove) break;
+                            if (depthBestMoves.length > 0 && (completedFullDepth || currentDepth === 1)) {
+                                bestMoves = depthBestMoves;
+                            }
+                        }
+
                         if (!chosenMove) {
                             chosenMove = bestMoves[0] || ordered[0] || candidateMoves[0];
                         }
@@ -5469,19 +5776,19 @@
 
             function scheduleBotMoveIfNeeded() {
                 if (gameMode !== 'bot' || game.game_over() || isResigned || game.turn() === humanColor) return;
-                if (botTimeout) clearTimeout(botTimeout);
-                if (botHardWatchdog) clearTimeout(botHardWatchdog);
+                if (botTimeout) { clearTimeout(botTimeout); botTimeout = null; }
+                if (botHardWatchdog) { clearTimeout(botHardWatchdog); botHardWatchdog = null; }
 
-                const MAX_BOT_THINK_MS = 30000; // Strict 30-second hard limit
-                const thinkStart = performance.now();
-                const deadline = thinkStart + MAX_BOT_THINK_MS - 1000;
-                const delayMs = botDifficulty === 'hard' ? 320 : 280;
+                const currentSessionId = ++botThinkSessionId;
+                const MAX_BOT_COMPUTE_MS = 95; // Keep synchronous JS computation well under 100ms so browser never freezes
+                const MAX_WATCHDOG_MS = 1200;
+                const delayMs = botDifficulty === 'hard' ? 180 : 160;
 
                 isBotThinking = true;
                 render();
 
                 const finalizeBotMove = (forcedQuick = false) => {
-                    if (!isBotThinking) return;
+                    if (!isBotThinking || currentSessionId !== botThinkSessionId) return;
                     if (botTimeout) { clearTimeout(botTimeout); botTimeout = null; }
                     if (botHardWatchdog) { clearTimeout(botHardWatchdog); botHardWatchdog = null; }
 
@@ -5490,9 +5797,10 @@
                         const fallbackMoves = orderMoves(game.moves({ verbose: true }));
                         mv = fallbackMoves[0] || null;
                     } else {
-                        mv = pickBotMove(deadline);
+                        mv = pickBotMove(performance.now() + MAX_BOT_COMPUTE_MS);
                     }
 
+                    if (currentSessionId !== botThinkSessionId || !isBotThinking) return;
                     isBotThinking = false;
                     if (mv) {
                         game.move(mv);
@@ -5502,12 +5810,13 @@
                     checkMatchEnd();
                 };
 
-                // Hard watchdog ensures the bot NEVER thinks longer than 30 seconds
+                // Safety watchdog ensures the bot turn always completes smoothly without hanging
                 botHardWatchdog = setTimeout(() => {
                     finalizeBotMove(true);
-                }, MAX_BOT_THINK_MS);
+                }, MAX_WATCHDOG_MS);
 
                 botTimeout = setTimeout(() => {
+                    if (currentSessionId !== botThinkSessionId || !isBotThinking) return;
                     if (state.paused) {
                         isBotThinking = false;
                         if (botHardWatchdog) { clearTimeout(botHardWatchdog); botHardWatchdog = null; }
@@ -5662,15 +5971,27 @@
             }
 
             function undoMove() {
-                if (isBotThinking || isResigned) return;
-                if (botTimeout) clearTimeout(botTimeout);
-                if (botHardWatchdog) clearTimeout(botHardWatchdog);
+                if (isResigned || game.history().length === 0) return;
+
+                // Immediately abort any pending or active bot move calculation
+                botThinkSessionId++;
+                if (botTimeout) { clearTimeout(botTimeout); botTimeout = null; }
+                if (botHardWatchdog) { clearTimeout(botHardWatchdog); botHardWatchdog = null; }
+                if (overTimeout) { clearTimeout(overTimeout); overTimeout = null; }
+                isBotThinking = false;
+
                 if (gameMode === 'bot') {
-                    game.undo();
-                    if (game.turn() !== humanColor) game.undo();
+                    // Undo back to the human player's turn right away
+                    if (game.turn() !== humanColor) {
+                        game.undo();
+                    } else {
+                        game.undo();
+                        if (game.turn() !== humanColor) game.undo();
+                    }
                 } else {
                     game.undo();
                 }
+
                 if (game.history().length === 0) {
                     botHasMovedThisGame = false;
                 }
@@ -5679,141 +6000,34 @@
                 pendingPromotionMove = null;
                 playSFX('click');
                 render();
-            }
 
-            function resignMatch() {
-                if (game.game_over() || isResigned) return;
-                if (botTimeout) clearTimeout(botTimeout);
-                if (botHardWatchdog) clearTimeout(botHardWatchdog);
-                isBotThinking = false;
-                isResigned = true;
-                const loserColor = gameMode === 'bot' ? humanColor : game.turn();
-                resignedWinner = loserColor === 'w' ? 'b' : 'w';
-                selectedSquare = null;
-                legalMovesForSelected = [];
-                render();
-                checkMatchEnd();
-            }
-
-            function startMatch() {
-                if (botTimeout) clearTimeout(botTimeout);
-                if (botHardWatchdog) clearTimeout(botHardWatchdog);
-                if (overTimeout) clearTimeout(overTimeout);
-                game.reset();
-                isResigned = false;
-                resignedWinner = null;
-                botHasMovedThisGame = false;
-                selectedSquare = null;
-                legalMovesForSelected = [];
-                pendingPromotionMove = null;
-                isBotThinking = false;
-
-                if (gameMode === 'bot') {
-                    if (chosenColorPreference === 'random') {
-                        humanColor = Math.random() < 0.5 ? 'w' : 'b';
-                    } else {
-                        humanColor = chosenColorPreference;
-                    }
-                    boardOrientation = humanColor;
-                } else {
-                    humanColor = 'w';
-                    boardOrientation = 'w';
+                // If the human plays Black and undid back to move 1, let White bot open
+                if (gameMode === 'bot' && game.turn() !== humanColor) {
+                    scheduleBotMoveIfNeeded();
                 }
-
-                setupStep = 'playing';
-                render();
-                scheduleBotMoveIfNeeded();
-            }
-
-            function saveStylePreferences() {
-                try {
-                    const currentSaved = loadSavedState();
-                    currentSaved.chessBoardTheme = boardTheme;
-                    currentSaved.chessPieceStyle = pieceStyle;
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(currentSaved));
-                } catch (e) {}
-            }
-
-            function renderStyleCustomizerModal() {
-                if (!showStyleModal) return '';
-                return `
-                    <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-                        <div class="bg-[#121226] border border-indigo-500/40 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
-                            <div class="flex items-center justify-between border-b border-gray-800 pb-3">
-                                <h4 class="text-base font-extrabold text-white font-display">Customize Board & Pieces</h4>
-                                <button type="button" id="closeStyleModalBtn" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-                            </div>
-                            <div>
-                                <div class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Board Theme</div>
-                                <div class="grid grid-cols-4 gap-2">
-                                    ${Object.entries(BOARD_THEMES).map(([key, th]) => `
-                                        <button type="button" data-boardtheme="${key}" class="p-2 rounded-xl border text-left transition-all ${boardTheme === key ? 'border-cyan-400 bg-cyan-500/15' : 'border-gray-800 bg-[#0b0b18] hover:border-gray-600'}">
-                                            <div class="flex w-full h-5 rounded overflow-hidden mb-1">
-                                                <div class="w-1/2 h-full ${th.light}"></div>
-                                                <div class="w-1/2 h-full ${th.dark}"></div>
-                                            </div>
-                                            <div class="text-[11px] font-bold text-white truncate">${th.label}</div>
-                                        </button>
-                                    `).join('')}
-                                </div>
-                            </div>
-                            <div>
-                                <div class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Piece Style</div>
-                                <div class="grid grid-cols-4 gap-2">
-                                    ${Object.entries(PIECE_STYLES).map(([key, st]) => `
-                                        <button type="button" data-piecestyle="${key}" class="p-2 rounded-xl border text-center transition-all ${pieceStyle === key ? 'border-cyan-400 bg-cyan-500/15' : 'border-gray-800 bg-[#0b0b18] hover:border-gray-600'}">
-                                            <div class="text-[11px] font-bold text-white truncate">${st.label}</div>
-                                        </button>
-                                    `).join('')}
-                                </div>
-                            </div>
-                            <button type="button" id="doneStyleModalBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs">Done</button>
-                        </div>
-                    </div>
-                `;
-            }
-
-            function bindStyleModalEvents() {
-                const closeBtn = document.getElementById('closeStyleModalBtn');
-                const doneBtn = document.getElementById('doneStyleModalBtn');
-                if (closeBtn) closeBtn.onclick = () => { showStyleModal = false; render(); };
-                if (doneBtn) doneBtn.onclick = () => { showStyleModal = false; render(); };
-                container.querySelectorAll('button[data-boardtheme]').forEach(btn => {
-                    btn.onclick = () => {
-                        boardTheme = btn.getAttribute('data-boardtheme');
-                        saveStylePreferences();
-                        render();
-                    };
-                });
-                container.querySelectorAll('button[data-piecestyle]').forEach(btn => {
-                    btn.onclick = () => {
-                        pieceStyle = btn.getAttribute('data-piecestyle');
-                        saveStylePreferences();
-                        render();
-                    };
-                });
             }
 
             function render() {
                 if (setupStep !== 'playing') {
+                    const previewTheme = BOARD_THEMES[boardTheme] || BOARD_THEMES.green;
                     container.innerHTML = `
-                        <div class="w-full max-w-md bg-[#111124] border border-indigo-500/30 rounded-2xl p-6 shadow-2xl space-y-5 text-center">
-                            <div class="w-14 h-14 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 text-indigo-400 flex items-center justify-center text-2xl mx-auto">
+                        <div class="w-full max-w-md bg-[#121226] border border-indigo-500/30 rounded-2xl p-6 space-y-5 shadow-2xl text-center">
+                            <div class="w-14 h-14 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 flex items-center justify-center text-2xl mx-auto">
                                 <i class="fa-solid fa-chess-knight"></i>
                             </div>
                             <div>
-                                <h3 class="text-xl font-extrabold text-white font-display">Chess Match Setup</h3>
-                                <p class="text-xs text-gray-400 mt-1">Choose your opponent mode, bot difficulty, and piece color.</p>
+                                <h3 class="text-xl font-extrabold text-white font-display">Chess Setup</h3>
+                                <p class="text-xs text-gray-400 mt-1">Choose match mode, difficulty, side, and theme before starting.</p>
                             </div>
 
                             <div class="space-y-2 text-left">
-                                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Game Mode</div>
-                                <div class="grid grid-cols-2 gap-2.5">
-                                    <button type="button" id="chessModeBotBtn" class="py-2.5 px-3 rounded-xl border text-xs font-extrabold transition-all ${gameMode === 'bot' ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-[#0a0a16] border-gray-800 text-gray-300'}">
-                                        <i class="fa-solid fa-robot mr-1.5"></i>Vs. Bot
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Match Mode</div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" id="chModeBot" class="py-2.5 rounded-xl border text-xs font-extrabold transition-all ${gameMode === 'bot' ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-[#0a0a16] border-gray-800 text-gray-400 hover:text-white'}">
+                                        Vs. Bot
                                     </button>
-                                    <button type="button" id="chessMode2pBtn" class="py-2.5 px-3 rounded-xl border text-xs font-extrabold transition-all ${gameMode === '2p' ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-[#0a0a16] border-gray-800 text-gray-300'}">
-                                        <i class="fa-solid fa-user-group mr-1.5"></i>2 Players
+                                    <button type="button" id="chMode2P" class="py-2.5 rounded-xl border text-xs font-extrabold transition-all ${gameMode === '2p' ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-[#0a0a16] border-gray-800 text-gray-400 hover:text-white'}">
+                                        2 Players
                                     </button>
                                 </div>
                             </div>
@@ -5822,206 +6036,427 @@
                                 <div class="space-y-2 text-left">
                                     <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Bot Difficulty</div>
                                     <div class="grid grid-cols-3 gap-2">
-                                        ${['easy', 'medium', 'hard'].map(d => `
-                                            <button type="button" data-chessdiff="${d}" class="py-2 rounded-xl border text-xs font-extrabold capitalize transition-all ${botDifficulty === d ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-[#0a0a16] border-gray-800 text-gray-400'}">
-                                                ${d}
+                                        ${['easy', 'medium', 'hard'].map(lvl => `
+                                            <button type="button" data-chdiff="${lvl}" class="py-2 rounded-xl border text-xs font-extrabold uppercase transition-all ${botDifficulty === lvl ? 'bg-cyan-600 border-cyan-300 text-white' : 'bg-[#0a0a16] border-gray-800 text-gray-400 hover:text-white'}">
+                                                ${lvl}
                                             </button>
                                         `).join('')}
                                     </div>
                                 </div>
+
                                 <div class="space-y-2 text-left">
                                     <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Play As</div>
                                     <div class="grid grid-cols-3 gap-2">
-                                        <button type="button" data-chesscolor="w" class="py-2 rounded-xl border text-xs font-extrabold transition-all ${chosenColorPreference === 'w' ? 'bg-slate-200 border-white text-black' : 'bg-[#0a0a16] border-gray-800 text-gray-300'}">White</button>
-                                        <button type="button" data-chesscolor="random" class="py-2 rounded-xl border text-xs font-extrabold transition-all ${chosenColorPreference === 'random' ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-[#0a0a16] border-gray-800 text-gray-300'}">Random</button>
-                                        <button type="button" data-chesscolor="b" class="py-2 rounded-xl border text-xs font-extrabold transition-all ${chosenColorPreference === 'b' ? 'bg-zinc-800 border-gray-400 text-white' : 'bg-[#0a0a16] border-gray-800 text-gray-300'}">Black</button>
+                                        <button type="button" data-chside="w" class="py-2 rounded-xl border text-xs font-extrabold transition-all ${chosenColorPreference === 'w' ? 'bg-slate-100 border-white text-slate-900' : 'bg-[#0a0a16] border-gray-800 text-gray-400 hover:text-white'}">
+                                            White
+                                        </button>
+                                        <button type="button" data-chside="b" class="py-2 rounded-xl border text-xs font-extrabold transition-all ${chosenColorPreference === 'b' ? 'bg-slate-800 border-indigo-400 text-white' : 'bg-[#0a0a16] border-gray-800 text-gray-400 hover:text-white'}">
+                                            Black
+                                        </button>
+                                        <button type="button" data-chside="random" class="py-2 rounded-xl border text-xs font-extrabold transition-all ${chosenColorPreference === 'random' ? 'bg-purple-600 border-purple-300 text-white' : 'bg-[#0a0a16] border-gray-800 text-gray-400 hover:text-white'}">
+                                            Random
+                                        </button>
                                     </div>
                                 </div>
                             ` : ''}
 
-                            <div class="flex gap-2.5 pt-2">
-                                <button type="button" id="chessOpenStyleSetupBtn" class="px-4 py-3 rounded-xl bg-[#191934] hover:bg-indigo-600/30 border border-indigo-500/30 text-cyan-300 text-xs font-bold transition-all">
-                                    Customize Style
-                                </button>
-                                <button type="button" id="chessStartMatchBtn" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-extrabold text-sm shadow-lg transition-all">
-                                    Start Match
-                                </button>
+                            <div class="space-y-2.5 text-left bg-[#0a0a16] border border-indigo-500/25 rounded-xl p-3.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+                                        <i class="fa-solid fa-palette mr-1"></i>Board & Piece Theme
+                                    </span>
+                                    <div class="grid grid-cols-4 w-24 h-6 rounded overflow-hidden border ${previewTheme.border} shadow">
+                                        <div class="${previewTheme.light} flex items-center justify-center">${renderPieceSVG('k', 'w')}</div>
+                                        <div class="${previewTheme.dark} flex items-center justify-center">${renderPieceSVG('q', 'w')}</div>
+                                        <div class="${previewTheme.light} flex items-center justify-center">${renderPieceSVG('n', 'b')}</div>
+                                        <div class="${previewTheme.dark} flex items-center justify-center">${renderPieceSVG('r', 'b')}</div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="text-[10px] font-bold uppercase text-gray-400 mb-1">Board Theme</div>
+                                    <div class="grid grid-cols-4 gap-1.5">
+                                        ${Object.entries(BOARD_THEMES).map(([k, t]) => `
+                                            <button type="button" data-chsetuptheme="${k}" class="py-1.5 px-1.5 rounded-lg border text-[11px] font-bold transition-all ${boardTheme === k ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-gray-800 bg-[#121226] text-gray-400 hover:text-white'}">
+                                                ${t.label}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="text-[10px] font-bold uppercase text-gray-400 mb-1">Piece Style</div>
+                                    <div class="grid grid-cols-4 gap-1.5">
+                                        ${Object.entries(PIECE_STYLES).map(([k, s]) => `
+                                            <button type="button" data-chsetuppstyle="${k}" class="py-1.5 px-1.5 rounded-lg border text-[11px] font-bold transition-all ${pieceStyle === k ? 'border-amber-400 bg-amber-500/20 text-white' : 'border-gray-800 bg-[#121226] text-gray-400 hover:text-white'}">
+                                                ${s.label}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
                             </div>
+
+                            <button type="button" id="chStartMatchBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-sm shadow-lg transition-all">
+                                Start Chess Match
+                            </button>
                         </div>
-                        ${renderStyleCustomizerModal()}
                     `;
 
-                    document.getElementById('chessModeBotBtn').onclick = () => { gameMode = 'bot'; render(); };
-                    document.getElementById('chessMode2pBtn').onclick = () => { gameMode = '2p'; render(); };
-                    container.querySelectorAll('button[data-chessdiff]').forEach(btn => {
+                    document.getElementById('chModeBot').onclick = () => { gameMode = 'bot'; render(); };
+                    document.getElementById('chMode2P').onclick = () => { gameMode = '2p'; render(); };
+                    container.querySelectorAll('button[data-chdiff]').forEach(btn => {
                         btn.onclick = () => {
-                            botDifficulty = btn.getAttribute('data-chessdiff');
+                            botDifficulty = btn.getAttribute('data-chdiff');
                             state.botDifficulty.chess = botDifficulty;
                             persistState();
                             render();
                         };
                     });
-                    container.querySelectorAll('button[data-chesscolor]').forEach(btn => {
+                    container.querySelectorAll('button[data-chside]').forEach(btn => {
                         btn.onclick = () => {
-                            chosenColorPreference = btn.getAttribute('data-chesscolor');
+                            chosenColorPreference = btn.getAttribute('data-chside');
                             render();
                         };
                     });
-                    document.getElementById('chessOpenStyleSetupBtn').onclick = () => { showStyleModal = true; render(); };
-                    document.getElementById('chessStartMatchBtn').onclick = startMatch;
-                    bindStyleModalEvents();
+                    container.querySelectorAll('button[data-chsetuptheme]').forEach(btn => {
+                        btn.onclick = () => {
+                            boardTheme = btn.getAttribute('data-chsetuptheme');
+                            try {
+                                const cur = loadSavedState();
+                                cur.chessBoardTheme = boardTheme;
+                                localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
+                            } catch (e) {}
+                            playSFX('click');
+                            render();
+                        };
+                    });
+                    container.querySelectorAll('button[data-chsetuppstyle]').forEach(btn => {
+                        btn.onclick = () => {
+                            pieceStyle = btn.getAttribute('data-chsetuppstyle');
+                            try {
+                                const cur = loadSavedState();
+                                cur.chessPieceStyle = pieceStyle;
+                                localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
+                            } catch (e) {}
+                            playSFX('click');
+                            render();
+                        };
+                    });
+                    document.getElementById('chStartMatchBtn').onclick = () => {
+                        game.reset();
+                        isResigned = false;
+                        resignedWinner = null;
+                        botHasMovedThisGame = false;
+                        selectedSquare = null;
+                        legalMovesForSelected = [];
+                        pendingPromotionMove = null;
+                        if (gameMode === 'bot') {
+                            humanColor = chosenColorPreference === 'random'
+                                ? (Math.random() < 0.5 ? 'w' : 'b')
+                                : chosenColorPreference;
+                        } else {
+                            humanColor = 'w';
+                        }
+                        boardOrientation = humanColor;
+                        setupStep = 'playing';
+                        playSFX('click');
+                        render();
+                        scheduleBotMoveIfNeeded();
+                    };
                     return;
                 }
 
                 const theme = BOARD_THEMES[boardTheme] || BOARD_THEMES.green;
                 const boardArr = game.board();
-                const historyVerbose = game.history({ verbose: true });
-                const lastMove = historyVerbose[historyVerbose.length - 1] || null;
-                const { capturedByWhite, capturedByBlack, whiteAdv, blackAdv } = getCapturedAndAdvantage();
-
+                const fileChars = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
                 const ranks = boardOrientation === 'w' ? [0, 1, 2, 3, 4, 5, 6, 7] : [7, 6, 5, 4, 3, 2, 1, 0];
                 const files = boardOrientation === 'w' ? [0, 1, 2, 3, 4, 5, 6, 7] : [7, 6, 5, 4, 3, 2, 1, 0];
-                const fileLetters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+                const turnColor = game.turn();
+                const inCheck = game.in_check();
+                const historyVerbose = game.history({ verbose: true });
+                const lastMove = historyVerbose.length > 0 ? historyVerbose[historyVerbose.length - 1] : null;
+                const { capturedByWhite, capturedByBlack, whiteAdv, blackAdv } = getCapturedAndAdvantage();
 
-                const topColor = boardOrientation === 'w' ? 'b' : 'w';
-                const bottomColor = boardOrientation;
-
-                function renderPlayerStrip(color) {
-                    const isTop = color === topColor;
-                    const name = gameMode === '2p'
-                        ? (color === 'w' ? 'White Player' : 'Black Player')
-                        : (color === humanColor ? 'You' : `Bot (${botDifficulty.toUpperCase()})`);
-                    const caps = color === 'w' ? capturedByWhite : capturedByBlack;
-                    const adv = color === 'w' ? whiteAdv : blackAdv;
-                    const activeTurn = game.turn() === color && !game.game_over() && !isResigned;
-
-                    return `
-                        <div class="flex items-center justify-between bg-[#111124] border ${activeTurn ? 'border-cyan-400/60' : 'border-gray-800'} rounded-xl px-3 py-2 w-full">
-                            <div class="flex items-center gap-2">
-                                <span class="w-3 h-3 rounded-full ${color === 'w' ? 'bg-white border border-gray-400' : 'bg-zinc-900 border border-gray-500'}"></span>
-                                <span class="text-xs font-extrabold text-white">${name}</span>
-                                ${isTop && isBotThinking ? '<span class="text-[10px] text-cyan-400 font-bold animate-pulse">Thinking...</span>' : ''}
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <div class="flex items-center -space-x-1">
-                                    ${caps.map(t => `<div class="w-4 h-4">${renderPieceSVG(t, color === 'w' ? 'b' : 'w')}</div>`).join('')}
-                                </div>
-                                ${adv > 0 ? `<span class="text-[11px] font-black text-emerald-400">+${adv}</span>` : ''}
-                            </div>
-                        </div>
-                    `;
-                }
-
-                // Format move history pairs
-                const sanMoves = game.history();
-                const movePairs = [];
-                for (let i = 0; i < sanMoves.length; i += 2) {
-                    movePairs.push({
-                        num: Math.floor(i / 2) + 1,
-                        w: sanMoves[i] || '',
-                        b: sanMoves[i + 1] || ''
-                    });
+                let turnLabel = `${turnColor === 'w' ? 'White' : 'Black'} to Move`;
+                if (isResigned) {
+                    turnLabel = `${resignedWinner === 'w' ? 'White' : 'Black'} Wins by Resignation`;
+                } else if (game.in_checkmate()) {
+                    turnLabel = `Checkmate — ${turnColor === 'w' ? 'Black' : 'White'} Wins`;
+                } else if (game.in_draw()) {
+                    turnLabel = 'Draw Game';
+                } else if (inCheck) {
+                    turnLabel += ' • CHECK!';
                 }
 
                 container.innerHTML = `
-                    <div class="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-4 w-full max-w-4xl">
-                        <div class="flex flex-col items-center gap-2 w-full max-w-[400px]">
-                            ${renderPlayerStrip(topColor)}
+                    <div class="relative w-full max-w-4xl mx-auto flex flex-col lg:flex-row items-center lg:items-stretch justify-center gap-4 lg:gap-6">
+                        <!-- Left Column: Player Bars & Chess Board -->
+                        <div class="flex flex-col items-center gap-3 shrink-0">
+                            <!-- Top Player Bar (Opponent / Black or White depending on orientation) -->
+                            <div class="w-full max-w-[26rem] flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#121226] border border-indigo-500/30 text-xs shadow-md">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div class="w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0 ${boardOrientation === 'w' ? 'bg-slate-800 text-white border border-slate-600' : 'bg-slate-100 text-slate-900'}">
+                                        ${boardOrientation === 'w' ? '♚' : '♔'}
+                                    </div>
+                                    <div class="truncate">
+                                        <div class="font-extrabold text-white truncate">
+                                            ${gameMode === 'bot'
+                                                ? `Nexus Bot (${botDifficulty.toUpperCase()})`
+                                                : (boardOrientation === 'w' ? 'Black' : 'White')}
+                                        </div>
+                                        <div class="text-[10px] text-gray-400 truncate uppercase tracking-wider">
+                                            ${boardOrientation === 'w'
+                                                ? (capturedByBlack.length ? `Captured: ${capturedByBlack.join(' ')}` : 'No captures')
+                                                : (capturedByWhite.length ? `Captured: ${capturedByWhite.join(' ')}` : 'No captures')}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    ${(boardOrientation === 'w' ? blackAdv : whiteAdv) > 0 ? `
+                                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-extrabold text-[11px]">
+                                            +${boardOrientation === 'w' ? blackAdv : whiteAdv}
+                                        </span>
+                                    ` : ''}
+                                    ${isBotThinking ? `
+                                        <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold text-[10px] animate-pulse">
+                                            Thinking...
+                                        </span>
+                                    ` : ''}
+                                </div>
+                            </div>
 
-                            <div class="relative w-full aspect-square grid grid-cols-8 grid-rows-8 rounded-xl overflow-hidden border-4 ${theme.border} shadow-2xl">
-                                ${ranks.map((r, rIdx) => files.map((c, cIdx) => {
-                                    const sqName = `${fileLetters[c]}${8 - r}`;
+                            <!-- Live Turn & Check Status Banner -->
+                            <div class="w-full max-w-[26rem] flex items-center justify-between px-3.5 py-1.5 rounded-xl bg-[#0a0a16] border border-gray-800 text-xs">
+                                <span class="font-extrabold ${inCheck ? 'text-rose-400 animate-pulse' : 'text-cyan-300'}">${turnLabel}</span>
+                                <span class="text-[11px] text-gray-400 font-semibold">${gameMode === 'bot' ? `Vs. ${botDifficulty.toUpperCase()} Bot` : '2-Player Local'}</span>
+                            </div>
+
+                            <!-- Chess Board -->
+                            <div class="grid grid-cols-8 grid-rows-8 w-80 sm:w-[26rem] h-80 sm:h-[26rem] aspect-square rounded-xl overflow-hidden border-4 ${theme.border} shadow-2xl">
+                                ${ranks.map((r, rVis) => files.map((c, cVis) => {
+                                    const sqName = `${fileChars[c]}${8 - r}`;
                                     const isLight = (r + c) % 2 === 0;
                                     const piece = boardArr[r][c];
                                     const isSelected = selectedSquare === sqName;
                                     const legalTarget = legalMovesForSelected.find(m => m.to === sqName);
-                                    const isLast = lastMove && (lastMove.from === sqName || lastMove.to === sqName);
-                                    const isKingInCheck = piece && piece.type === 'k' && piece.color === game.turn() && game.in_check();
+                                    const isLastFrom = lastMove && lastMove.from === sqName;
+                                    const isLastTo = lastMove && lastMove.to === sqName;
+                                    const isCheckedKing = inCheck && piece && piece.type === 'k' && piece.color === turnColor;
 
-                                    let bgClass = isLight ? theme.light : theme.dark;
-                                    if (isKingInCheck) bgClass = 'bg-rose-600';
-                                    else if (isSelected) bgClass = 'bg-amber-300/90';
-                                    else if (isLast) bgClass = isLight ? 'bg-yellow-200/90' : 'bg-yellow-500/70';
+                                    let overlayBg = '';
+                                    if (isCheckedKing) overlayBg = 'bg-rose-500/70';
+                                    else if (isSelected) overlayBg = 'bg-yellow-400/50';
+                                    else if (isLastFrom || isLastTo) overlayBg = 'bg-amber-300/35';
 
                                     return `
-                                        <button type="button" data-chesssq="${sqName}" class="relative w-full h-full aspect-square overflow-hidden flex items-center justify-center p-0 m-0 focus:outline-none ${bgClass}">
-                                            ${cIdx === 0 ? `<span class="absolute top-0.5 left-1 text-[9px] font-black leading-none ${isLight ? theme.coordLight : theme.coordDark}">${8 - r}</span>` : ''}
-                                            ${rIdx === 7 ? `<span class="absolute bottom-0.5 right-1 text-[9px] font-black leading-none ${isLight ? theme.coordLight : theme.coordDark}">${fileLetters[c]}</span>` : ''}
+                                        <button type="button" data-chsq="${sqName}" class="relative w-full h-full aspect-square overflow-hidden flex items-center justify-center ${isLight ? theme.light : theme.dark}">
+                                            ${overlayBg ? `<span class="absolute inset-0 ${overlayBg} pointer-events-none"></span>` : ''}
+                                            ${cVis === 0 ? `<span class="absolute top-0.5 left-1 text-[9px] font-black leading-none ${isLight ? theme.coordLight : theme.coordDark}">${8 - r}</span>` : ''}
+                                            ${rVis === 7 ? `<span class="absolute bottom-0.5 right-1 text-[9px] font-black leading-none ${isLight ? theme.coordLight : theme.coordDark}">${fileChars[c]}</span>` : ''}
                                             ${piece ? renderPieceSVG(piece.type, piece.color) : ''}
-                                            ${legalTarget ? (piece
-                                                ? '<span class="absolute inset-1 rounded-full border-4 border-black/30 pointer-events-none"></span>'
-                                                : '<span class="w-3.5 h-3.5 rounded-full bg-black/25 pointer-events-none"></span>'
-                                            ) : ''}
+                                            ${legalTarget ? (legalTarget.captured
+                                                ? '<span class="absolute inset-1 rounded-full border-4 border-black/35 pointer-events-none"></span>'
+                                                : '<span class="w-3.5 h-3.5 rounded-full bg-black/30 pointer-events-none"></span>') : ''}
                                         </button>
                                     `;
                                 }).join('')).join('')}
+                            </div>
 
-                                ${pendingPromotionMove ? `
-                                    <div class="absolute inset-0 z-20 bg-black/75 flex flex-col items-center justify-center gap-3 p-4">
-                                        <div class="text-xs font-extrabold uppercase tracking-wider text-white">Promote Pawn</div>
-                                        <div class="flex gap-2">
-                                            ${['q', 'r', 'b', 'n'].map(pt => `
-                                                <button type="button" data-promo="${pt}" class="w-14 h-14 rounded-xl bg-[#181834] hover:bg-indigo-600 border border-indigo-400/50 flex items-center justify-center">
-                                                    ${renderPieceSVG(pt, game.turn())}
+                            <!-- Bottom Player Bar (You / White or Black depending on orientation) -->
+                            <div class="w-full max-w-[26rem] flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#121226] border border-indigo-500/30 text-xs shadow-md">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div class="w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0 ${boardOrientation === 'w' ? 'bg-slate-100 text-slate-900' : 'bg-slate-800 text-white border border-slate-600'}">
+                                        ${boardOrientation === 'w' ? '♔' : '♚'}
+                                    </div>
+                                    <div class="truncate">
+                                        <div class="font-extrabold text-white truncate">
+                                            ${gameMode === 'bot'
+                                                ? `You (${humanColor === 'w' ? 'White' : 'Black'})`
+                                                : (boardOrientation === 'w' ? 'White' : 'Black')}
+                                        </div>
+                                        <div class="text-[10px] text-gray-400 truncate uppercase tracking-wider">
+                                            ${boardOrientation === 'w'
+                                                ? (capturedByWhite.length ? `Captured: ${capturedByWhite.join(' ')}` : 'No captures')
+                                                : (capturedByBlack.length ? `Captured: ${capturedByBlack.join(' ')}` : 'No captures')}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    ${(boardOrientation === 'w' ? whiteAdv : blackAdv) > 0 ? `
+                                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-extrabold text-[11px]">
+                                            +${boardOrientation === 'w' ? whiteAdv : blackAdv}
+                                        </span>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Action Controls & Live Move Tracker -->
+                        <div class="w-full max-w-[26rem] lg:w-80 flex flex-col justify-between gap-3 bg-[#121226] border border-indigo-500/30 rounded-2xl p-4 shadow-xl">
+                            <!-- Live Algebraic Move Tracker -->
+                            <div class="flex-grow flex flex-col bg-[#0a0a16] border border-indigo-500/30 rounded-xl p-3.5 shadow-inner min-h-[180px]">
+                                <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-gray-800">
+                                    <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">
+                                        <i class="fa-solid fa-list-ol mr-1.5 text-cyan-400"></i>Move Tracker
+                                    </span>
+                                    <span class="text-[11px] font-mono text-gray-400">${historyVerbose.length} ${historyVerbose.length === 1 ? 'ply' : 'plies'}</span>
+                                </div>
+                                <div id="chMoveTrackerList" class="flex-grow max-h-64 lg:max-h-80 overflow-y-auto custom-scrollbar flex flex-col gap-1.5 text-xs font-mono">
+                                    ${(() => {
+                                        const sanHistory = game.history();
+                                        if (!sanHistory.length) {
+                                            return '<div class="text-gray-500 italic text-[11px]">No moves played yet — make a move (e.g., e4)</div>';
+                                        }
+                                        const pairs = [];
+                                        for (let i = 0; i < sanHistory.length; i += 2) {
+                                            const turnNum = Math.floor(i / 2) + 1;
+                                            const wMove = sanHistory[i];
+                                            const bMove = sanHistory[i + 1] || '';
+                                            const isLatestW = i === sanHistory.length - 1;
+                                            const isLatestB = i + 1 === sanHistory.length - 1;
+                                            pairs.push(`
+                                                <div class="block w-full bg-[#14142b] border border-gray-800 rounded-md px-3 py-1.5 leading-relaxed">
+                                                    <span class="text-gray-500 font-bold mr-2">${turnNum}.</span>
+                                                    <span class="inline-block min-w-[3.75rem] ${isLatestW ? 'text-cyan-300 font-extrabold' : 'text-white'}">${wMove}</span>
+                                                    ${bMove ? `<span class="inline-block min-w-[3.75rem] ml-2 ${isLatestB ? 'text-amber-300 font-extrabold' : 'text-gray-300'}">${bMove}</span>` : ''}
+                                                </div>
+                                            `);
+                                        }
+                                        return pairs.join('');
+                                    })()}
+                                </div>
+                            </div>
+
+                            <!-- Action Controls -->
+                            <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+                                <button type="button" id="chUndoBtn" class="px-3.5 py-2.5 rounded-xl bg-[#191934] hover:bg-indigo-600 border border-indigo-500/30 text-white font-bold transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-rotate-left"></i><span>Undo</span>
+                                </button>
+                                <button type="button" id="chStyleBtn" class="px-3.5 py-2.5 rounded-xl bg-[#191934] hover:bg-cyan-600 border border-cyan-500/30 text-cyan-300 hover:text-white font-bold transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-palette"></i><span>Themes</span>
+                                </button>
+                                <button type="button" id="chResignBtn" class="px-3.5 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600 border border-rose-500/40 text-rose-300 hover:text-white font-bold transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-flag"></i><span>Resign</span>
+                                </button>
+                                <button type="button" id="chNewSetupBtn" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i><span>New Game</span>
+                                </button>
+                            </div>
+                        </div>
+
+                    ${pendingPromotionMove ? `
+                            <div class="absolute inset-0 z-20 bg-black/80 backdrop-blur-sm rounded-2xl flex items-center justify-center p-4">
+                                <div class="bg-[#15152e] border border-amber-400/50 rounded-2xl p-5 text-center space-y-3">
+                                    <div class="text-sm font-extrabold text-white">Promote Pawn To:</div>
+                                    <div class="flex gap-2 justify-center">
+                                        ${['q', 'r', 'b', 'n'].map(pType => `
+                                            <button type="button" data-chpromo="${pType}" class="w-14 h-14 rounded-xl bg-[#1f1f42] hover:bg-indigo-600 border border-indigo-400/40 flex items-center justify-center">
+                                                ${renderPieceSVG(pType, turnColor)}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        ${showStyleModal ? `
+                            <div class="absolute inset-0 z-20 bg-black/85 backdrop-blur-sm rounded-2xl flex items-center justify-center p-4">
+                                <div class="bg-[#15152e] border border-cyan-400/40 rounded-2xl p-5 max-w-md w-full space-y-4">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="font-extrabold text-white text-sm font-display">Board & Piece Studio</h4>
+                                        <button type="button" id="chCloseStyleBtn" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                    <div>
+                                        <div class="text-[11px] font-bold uppercase text-gray-400 mb-1.5">Board Theme</div>
+                                        <div class="grid grid-cols-4 gap-1.5">
+                                            ${Object.entries(BOARD_THEMES).map(([k, t]) => `
+                                                <button type="button" data-chtheme="${k}" class="py-1.5 px-2 rounded-lg border text-[11px] font-bold ${boardTheme === k ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-gray-700 bg-[#0d0d1f] text-gray-300'}">
+                                                    ${t.label}
                                                 </button>
                                             `).join('')}
                                         </div>
                                     </div>
-                                ` : ''}
-                            </div>
-
-                            ${renderPlayerStrip(bottomColor)}
-                        </div>
-
-                        <div class="w-full lg:w-64 bg-[#111124] border border-indigo-500/30 rounded-2xl p-4 flex flex-col justify-between gap-3">
-                            <div>
-                                <div class="flex items-center justify-between border-b border-gray-800 pb-2 mb-2">
-                                    <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">Move History</span>
-                                    <span class="text-[11px] font-bold text-gray-400">${game.turn() === 'w' ? 'White' : 'Black'} to move</span>
-                                </div>
-                                <div class="h-44 overflow-y-auto custom-scrollbar space-y-1 pr-1 text-xs font-mono">
-                                    ${movePairs.length === 0 ? '<div class="text-gray-500 text-center py-6">No moves yet</div>' : movePairs.map(mp => `
-                                        <div class="grid grid-cols-12 px-2 py-1 rounded bg-black/25">
-                                            <span class="col-span-3 text-gray-500">${mp.num}.</span>
-                                            <span class="col-span-4 text-white font-bold">${mp.w}</span>
-                                            <span class="col-span-5 text-gray-300">${mp.b}</span>
+                                    <div>
+                                        <div class="text-[11px] font-bold uppercase text-gray-400 mb-1.5">Piece Style</div>
+                                        <div class="grid grid-cols-4 gap-1.5">
+                                            ${Object.entries(PIECE_STYLES).map(([k, s]) => `
+                                                <button type="button" data-chpstyle="${k}" class="py-1.5 px-2 rounded-lg border text-[11px] font-bold ${pieceStyle === k ? 'border-amber-400 bg-amber-500/20 text-white' : 'border-gray-700 bg-[#0d0d1f] text-gray-300'}">
+                                                    ${s.label}
+                                                </button>
+                                            `).join('')}
                                         </div>
-                                    `).join('')}
+                                    </div>
                                 </div>
                             </div>
-
-                            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-gray-800">
-                                <button type="button" id="chessUndoBtn" class="py-2 rounded-xl bg-[#1a1a36] hover:bg-indigo-600 text-white text-xs font-bold transition-all">Undo</button>
-                                <button type="button" id="chessResignBtn" class="py-2 rounded-xl bg-rose-600/25 hover:bg-rose-600 border border-rose-500/40 text-rose-200 hover:text-white text-xs font-bold transition-all">🏳️ Resign</button>
-                                <button type="button" id="chessStyleBtn" class="py-2 rounded-xl bg-[#1a1a36] hover:bg-indigo-600 text-cyan-300 hover:text-white text-xs font-bold transition-all">Style</button>
-                                <button type="button" id="chessModeSetupBtn" class="py-2 rounded-xl bg-[#1a1a36] hover:bg-indigo-600 text-gray-200 hover:text-white text-xs font-bold transition-all">Mode</button>
-                            </div>
-                        </div>
+                        ` : ''}
                     </div>
-                    ${renderStyleCustomizerModal()}
                 `;
 
-                container.querySelectorAll('button[data-chesssq]').forEach(btn => {
-                    btn.onclick = () => handleSquareClick(btn.getAttribute('data-chesssq'));
+                container.querySelectorAll('button[data-chsq]').forEach(btn => {
+                    btn.onclick = () => handleSquareClick(btn.getAttribute('data-chsq'));
                 });
-                container.querySelectorAll('button[data-promo]').forEach(btn => {
-                    btn.onclick = () => completePromotion(btn.getAttribute('data-promo'));
-                });
-                document.getElementById('chessUndoBtn').onclick = undoMove;
-                document.getElementById('chessResignBtn').onclick = resignMatch;
-                document.getElementById('chessStyleBtn').onclick = () => { showStyleModal = true; render(); };
-                document.getElementById('chessModeSetupBtn').onclick = () => {
-                    if (botTimeout) clearTimeout(botTimeout);
-                    if (botHardWatchdog) clearTimeout(botHardWatchdog);
+                const moveTrackerEl = document.getElementById('chMoveTrackerList');
+                if (moveTrackerEl) {
+                    moveTrackerEl.scrollTop = moveTrackerEl.scrollHeight;
+                }
+                const undoBtn = document.getElementById('chUndoBtn');
+                if (undoBtn) undoBtn.onclick = undoMove;
+                const styleBtn = document.getElementById('chStyleBtn');
+                if (styleBtn) styleBtn.onclick = () => { showStyleModal = true; render(); };
+                const closeStyleBtn = document.getElementById('chCloseStyleBtn');
+                if (closeStyleBtn) closeStyleBtn.onclick = () => { showStyleModal = false; render(); };
+                const resignBtn = document.getElementById('chResignBtn');
+                if (resignBtn) resignBtn.onclick = () => {
+                    if (game.game_over() || isResigned) return;
+                    botThinkSessionId++;
+                    if (botTimeout) { clearTimeout(botTimeout); botTimeout = null; }
+                    if (botHardWatchdog) { clearTimeout(botHardWatchdog); botHardWatchdog = null; }
+                    isBotThinking = false;
+                    isResigned = true;
+                    resignedWinner = gameMode === 'bot' ? (humanColor === 'w' ? 'b' : 'w') : (game.turn() === 'w' ? 'b' : 'w');
+                    render();
+                    checkMatchEnd();
+                };
+                const newSetupBtn = document.getElementById('chNewSetupBtn');
+                if (newSetupBtn) newSetupBtn.onclick = () => {
+                    botThinkSessionId++;
+                    if (botTimeout) { clearTimeout(botTimeout); botTimeout = null; }
+                    if (botHardWatchdog) { clearTimeout(botHardWatchdog); botHardWatchdog = null; }
+                    isBotThinking = false;
                     setupStep = 'mode';
                     render();
                 };
-                bindStyleModalEvents();
+                container.querySelectorAll('button[data-chpromo]').forEach(btn => {
+                    btn.onclick = () => completePromotion(btn.getAttribute('data-chpromo'));
+                });
+                container.querySelectorAll('button[data-chtheme]').forEach(btn => {
+                    btn.onclick = () => {
+                        boardTheme = btn.getAttribute('data-chtheme');
+                        try {
+                            const cur = loadSavedState();
+                            cur.chessBoardTheme = boardTheme;
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
+                        } catch (e) {}
+                        render();
+                    };
+                });
+                container.querySelectorAll('button[data-chpstyle]').forEach(btn => {
+                    btn.onclick = () => {
+                        pieceStyle = btn.getAttribute('data-chpstyle');
+                        try {
+                            const cur = loadSavedState();
+                            cur.chessPieceStyle = pieceStyle;
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
+                        } catch (e) {}
+                        render();
+                    };
+                });
             }
 
             render();
             return {
                 cleanup() {
+                    botThinkSessionId++;
                     if (botTimeout) clearTimeout(botTimeout);
                     if (botHardWatchdog) clearTimeout(botHardWatchdog);
                     if (overTimeout) clearTimeout(overTimeout);
@@ -6029,112 +6464,114 @@
             };
         }
 
-        // --- 14. NEON FOOTBALL (3D THREE.JS GRIDIRON SHOWDOWN) ---
+        // --- 14. NEON FOOTBALL (3D THREE.JS GRIDIRON) ---
         function createFootballGame(container) {
+            if (typeof THREE === 'undefined') {
+                container.innerHTML = `<div class="p-6 text-center text-rose-400 font-bold">3D engine unavailable.</div>`;
+                return { cleanup() {} };
+            }
+
             container.innerHTML = `
-                <div class="relative w-full max-w-2xl h-[420px] rounded-2xl overflow-hidden border border-emerald-500/40 bg-[#050b08] shadow-2xl">
-                    <div id="fbThreeMount" class="w-full h-full"></div>
-                    <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none text-xs font-extrabold">
-                        <span id="fbHudDrive" class="px-3 py-1 rounded-lg bg-black/70 border border-emerald-500/40 text-emerald-300">DRIVE 1 • 30s</span>
-                        <span id="fbHudTheme" class="px-3 py-1 rounded-lg bg-black/70 border border-cyan-500/40 text-cyan-300">PRESS C: CYBER TURF</span>
+                <div class="relative w-full max-w-xl bg-[#070b14] border border-emerald-500/40 rounded-2xl overflow-hidden shadow-2xl">
+                    <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between text-xs font-extrabold pointer-events-none">
+                        <span id="fbDriveHud" class="px-3 py-1 rounded-lg bg-black/70 border border-emerald-500/40 text-emerald-300">DRIVE 1 • 30s</span>
+                        <span id="fbThemeHud" class="px-3 py-1 rounded-lg bg-black/70 border border-cyan-500/40 text-cyan-300">PRESS C: CYBER TURF</span>
                     </div>
+                    <div id="fbThreeMount" class="w-full h-[380px] sm:h-[420px] cursor-none touch-none"></div>
                 </div>
             `;
 
             const mount = document.getElementById('fbThreeMount');
-            const driveHud = document.getElementById('fbHudDrive');
-            const themeHud = document.getElementById('fbHudTheme');
-
-            if (typeof THREE === 'undefined') {
-                mount.innerHTML = `<div class="p-6 text-center text-rose-400">3D engine unavailable.</div>`;
-                return { cleanup() {} };
-            }
+            const driveHud = document.getElementById('fbDriveHud');
+            const themeHud = document.getElementById('fbThemeHud');
 
             const THEMES = [
-                { name: 'CYBER TURF', field: 0x064e3b, line: 0x34d399, endzone: 0x059669 },
-                { name: 'MIDNIGHT GRID', field: 0x1e1b4b, line: 0x38bdf8, endzone: 0x4f46e5 },
-                { name: 'SOLAR ARENA', field: 0x451a03, line: 0xfbbf24, endzone: 0xd97706 }
+                { name: 'CYBER TURF', field: 0x064e3b, endzone: 0x0284c7 },
+                { name: 'MIDNIGHT GRID', field: 0x1e1b4b, endzone: 0x7c3aed },
+                { name: 'SOLAR ARENA', field: 0x78350f, endzone: 0xd97706 }
             ];
             let themeIdx = 0;
 
             const scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x050811);
-            const camera = new THREE.PerspectiveCamera(52, mount.clientWidth / mount.clientHeight, 0.1, 100);
-            camera.position.set(0, 14, 15);
-            camera.lookAt(0, 0, -2);
+            scene.background = new THREE.Color(0x060913);
+
+            const camera = new THREE.PerspectiveCamera(50, mount.clientWidth / mount.clientHeight, 0.1, 100);
+            camera.position.set(0, 12.5, 13.5);
+            camera.lookAt(0, 0, -1.5);
 
             const renderer = new THREE.WebGLRenderer({ antialias: true });
             renderer.setSize(mount.clientWidth, mount.clientHeight);
             mount.appendChild(renderer.domElement);
 
-            scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+            scene.add(new THREE.AmbientLight(0xffffff, 0.7));
             const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
             dirLight.position.set(6, 16, 10);
             scene.add(dirLight);
 
             const fieldMat = new THREE.MeshStandardMaterial({ color: THEMES[0].field });
-            const field = new THREE.Mesh(new THREE.PlaneGeometry(14, 24), fieldMat);
-            field.rotation.x = -Math.PI / 2;
-            scene.add(field);
+            const fieldMesh = new THREE.Mesh(new THREE.BoxGeometry(14, 0.4, 22), fieldMat);
+            fieldMesh.position.y = -0.2;
+            scene.add(fieldMesh);
 
             const ezMat = new THREE.MeshStandardMaterial({ color: THEMES[0].endzone });
-            const endZone = new THREE.Mesh(new THREE.PlaneGeometry(14, 3.2), ezMat);
-            endZone.rotation.x = -Math.PI / 2;
-            endZone.position.set(0, 0.02, -10.4);
-            scene.add(endZone);
+            const endzoneMesh = new THREE.Mesh(new THREE.BoxGeometry(14, 0.42, 3), ezMat);
+            endzoneMesh.position.set(0, -0.19, -9.5);
+            scene.add(endzoneMesh);
 
             const ball = new THREE.Mesh(
-                new THREE.SphereGeometry(0.55, 16, 16),
-                new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x7c2d12 })
+                new THREE.SphereGeometry(0.45, 16, 16),
+                new THREE.MeshStandardMaterial({ color: 0xf59e0b })
             );
-            ball.scale.set(0.85, 0.85, 1.35);
-            ball.position.set(0, 0.55, 9.5);
+            ball.scale.set(0.85, 0.85, 1.3);
+            ball.position.set(0, 0.45, 8.5);
             scene.add(ball);
 
             const defenders = [];
+            const defMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e });
             for (let i = 0; i < 5; i++) {
-                const def = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.55, 0.55, 1.3, 14),
-                    new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x881337 })
-                );
-                def.position.set(-4 + i * 2, 0.65, -5 + (i % 3) * 3.8);
-                def.userData = { vx: (i % 2 === 0 ? 1 : -1) * (0.045 + i * 0.008) };
-                scene.add(def);
-                defenders.push(def);
+                const d = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 0.9), defMat);
+                d.position.set((i - 2) * 2.4, 0.45, -5.5 + i * 2.6);
+                d.userData = { vx: (i % 2 === 0 ? 1 : -1) * (0.065 + i * 0.012) };
+                scene.add(d);
+                defenders.push(d);
             }
 
             let targetX = 0;
-            let targetZ = 9.5;
+            let targetZ = 8.5;
             let score = 0;
             let drive = 1;
             let timeLeft = 30;
             let alive = true;
 
             function resetDrive() {
-                ball.position.set(0, 0.55, 9.5);
                 targetX = 0;
-                targetZ = 9.5;
-                defenders.forEach((d, i) => {
-                    d.position.set(-4 + i * 2, 0.65, -5.5 + (i % 3) * 3.8);
-                    d.userData.vx = (i % 2 === 0 ? 1 : -1) * (0.045 + drive * 0.01);
+                targetZ = 8.5;
+                ball.position.set(0, 0.45, 8.5);
+                defenders.forEach((d, idx) => {
+                    const dir = d.userData.vx >= 0 ? 1 : -1;
+                    d.userData.vx = dir * (0.065 + idx * 0.012 + (drive - 1) * 0.012);
                 });
             }
 
-            function updatePointer(clientX, clientY) {
+            function updateSteerFromClient(clientX, clientY) {
                 const rect = renderer.domElement.getBoundingClientRect();
                 const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
                 const ny = ((clientY - rect.top) / rect.height) * 2 - 1;
                 targetX = Math.max(-6.2, Math.min(6.2, nx * 6.5));
-                targetZ = Math.max(-10.5, Math.min(10.5, ny * 10.5));
+                targetZ = Math.max(-9.5, Math.min(9.5, ny * 9.5));
             }
 
-            function onPointerMove(e) { updatePointer(e.clientX, e.clientY); }
-            function onTouchMove(e) {
-                if (e.touches.length) {
-                    e.preventDefault();
-                    updatePointer(e.touches[0].clientX, e.touches[0].clientY);
-                }
+            function onPointerMove(e) {
+                if (!alive || state.paused) return;
+                updateSteerFromClient(e.clientX, e.clientY);
             }
+
+            function onTouchMove(e) {
+                if (!alive || state.paused || !e.touches.length) return;
+                e.preventDefault();
+                updateSteerFromClient(e.touches[0].clientX, e.touches[0].clientY);
+            }
+
             function onKey(e) {
                 if (e.key === 'c' || e.key === 'C') {
                     themeIdx = (themeIdx + 1) % THEMES.length;
@@ -6349,13 +6786,13 @@
                 container.innerHTML = `
                     <div class="flex flex-col items-center gap-3">
                         <div class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">${statusMsg}</div>
-                        <div class="grid grid-cols-8 w-80 sm:w-96 aspect-square rounded-2xl overflow-hidden border-4 border-indigo-500/40 shadow-2xl">
+                        <div class="grid grid-cols-8 grid-rows-8 w-80 sm:w-96 h-80 sm:h-96 aspect-square rounded-2xl overflow-hidden border-4 border-indigo-500/40 shadow-2xl">
                             ${board.map((row, r) => row.map((cell, c) => {
                                 const dark = (r + c) % 2 === 1;
                                 const isSel = selected && selected.r === r && selected.c === c;
                                 const isTarget = targets.some(t => t.toR === r && t.toC === c);
                                 return `
-                                    <button type="button" data-ckr="${r}" data-ckc="${c}" class="relative flex items-center justify-center ${dark ? 'bg-[#191936]' : 'bg-[#2a2a54]'} ${isSel ? 'ring-2 ring-inset ring-yellow-400' : ''}">
+                                    <button type="button" data-ckr="${r}" data-ckc="${c}" class="relative w-full h-full aspect-square overflow-hidden flex items-center justify-center ${dark ? 'bg-[#191936]' : 'bg-[#2a2a54]'} ${isSel ? 'ring-2 ring-inset ring-yellow-400' : ''}">
                                         ${cell ? `
                                             <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow-md border-2 ${cell.owner === 'p' ? 'bg-cyan-400 border-cyan-100 text-black' : 'bg-rose-500 border-rose-200 text-white'} font-black text-xs">
                                                 ${cell.king ? '👑' : ''}
@@ -7208,6 +7645,28 @@
                 }
             }
         });
+
+        // Persistent Global Live Date & Time Updater
+        function updateGlobalDateTime() {
+            const dateEl = document.getElementById('globalLiveDate');
+            const timeEl = document.getElementById('globalLiveTime');
+            if (!dateEl || !timeEl) return;
+
+            const now = new Date();
+            dateEl.textContent = now.toLocaleDateString(undefined, {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+            timeEl.textContent = now.toLocaleTimeString(undefined, {
+                hour: 'numeric',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+        updateGlobalDateTime();
+        setInterval(updateGlobalDateTime, 1000);
 
         // Boot initial Home Grid & Spotlight
         renderGamesGrid();
